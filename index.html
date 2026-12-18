@@ -450,6 +450,8 @@ html body{font-family:'Inter','Plus Jakarta Sans',system-ui,-apple-system,'Segoe
   #nav-bawah .nb.hidden{display:none}
   #nav-bawah .nb.nb-aktif{color:#000;font-weight:700;background:rgba(255,255,255,.45);box-shadow:inset 0 1px 1px #fff,0 3px 10px rgba(0,0,0,.14)}
   #nav-bawah .nb span{font-size:10px;margin-top:.25rem;font-weight:600}
+  #nav-bawah .nb span.ik{margin-top:0;width:1.5rem;height:1.5rem;filter:drop-shadow(0 1px 1px rgba(15,23,42,.12))}
+  #nav-bawah .nb.nb-aktif span.ik{transform:scale(1.12)}
   #nav-bawah .nb-sp{flex:0 0 3.25rem}
   #nav-bawah .nb-sp.hidden{display:none}
   #nav-bawah .nb-tengah{position:relative;width:3rem;display:flex;justify-content:center;flex-shrink:0}
@@ -2667,13 +2669,15 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
   <!-- MOBILE NAVIGATION BOTTOM TAB (disederhanakan: 5 menu utama) -->
   <nav id="nav-bawah" class="md:hidden fixed bottom-0 left-0 right-0 z-40">
     <span class="nb-sp hidden" data-s="l" data-n="1"></span><span class="nb-sp hidden" data-s="l" data-n="2"></span>
-    <button onclick="gantiTab('dashboard')" id="btn-m-dashboard" class="nb"><div class="p-1 rounded-lg"><i data-lucide="layout-dashboard" class="w-5 h-5"></i></div><span>Beranda</span></button>
-    <button onclick="gantiTab('input-poin')" id="btn-m-input-poin" class="nb"><div class="p-1 rounded-lg"><i data-lucide="plus-circle" class="w-5 h-5"></i></div><span>Catat</span></button>
+    <button onclick="gantiTab('dashboard')" id="btn-m-dashboard" class="nb" aria-label="Beranda"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-dashboard"></span></div></button>
+    <button onclick="gantiTab('prestasi')" id="btn-m-prestasi" class="nb hidden" aria-label="Prestasi"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-prestasi"></span></div></button>
+    <button onclick="gantiTab('input-poin')" id="btn-m-input-poin" class="nb" aria-label="Catat poin"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-nilai"></span></div></button>
     <div class="nb-tengah">
       <button onclick="bukaSheetAkses()" id="btn-m-akses" class="fab" aria-label="Akses cepat"><i data-lucide="layout-grid" class="w-6 h-6"></i></button>
     </div>
-    <button onclick="gantiTab('log')" id="btn-m-log" class="nb"><div class="p-1 rounded-lg"><i data-lucide="history" class="w-5 h-5"></i></div><span id="tab-m-log-text">Riwayat</span></button>
-    <button onclick="gantiTab('pengaturan')" id="btn-m-pengaturan" class="nb hidden"><div class="p-1 rounded-lg"><i data-lucide="settings" class="w-5 h-5"></i></div><span>Setel</span></button>
+    <button onclick="gantiTab('pelanggaran')" id="btn-m-pelanggaran" class="nb hidden" aria-label="Pelanggaran"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-pelanggaran"></span></div></button>
+    <button onclick="gantiTab('log')" id="btn-m-log" class="nb" aria-label="Riwayat"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-jurnal"></span></div></button>
+    <button onclick="gantiTab('pengaturan')" id="btn-m-pengaturan" class="nb hidden" aria-label="Pengaturan"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-pengaturan"></span></div></button>
     <span class="nb-sp hidden" data-s="r" data-n="1"></span><span class="nb-sp hidden" data-s="r" data-n="2"></span>
   </nav>
 
@@ -2690,8 +2694,6 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       <button onclick="pilihMenuAkses('piket')" id="btn-m-piket" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-jadwal"></span></div><span id="tab-m-piket-text" class="tile-label">Piket</span></button>
       <button onclick="pilihMenuAkses('kebersihan')" id="btn-m-kebersihan" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-ekskul"></span></div><span class="tile-label">Lomba</span></button>
       <button onclick="pilihMenuAkses('siswa')" id="btn-m-siswa" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-siswa"></span></div><span id="tab-m-siswa-text" class="tile-label">Siswa</span></button>
-      <button onclick="pilihMenuAkses('prestasi')" id="btn-m-prestasi" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-prestasi"></span></div><span class="tile-label">Prestasi</span></button>
-      <button onclick="pilihMenuAkses('pelanggaran')" id="btn-m-pelanggaran" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-pelanggaran"></span></div><span class="tile-label">Pelanggaran</span></button>
       <button onclick="pilihMenuAkses('panduan')" id="btn-m-panduan" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-materi"></span></div><span class="tile-label">Panduan</span></button>
       <button onclick="pilihMenuAkses('laporan')" id="btn-m-laporan" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-laporan"></span></div><span class="tile-label">Laporan</span></button>
       <a id="btn-m-database" href="#" target="_blank" onclick="tutupSheetAkses()" class="tile hidden"><div class="tile-ikon"><span class="ik ik-24 ik-database"></span></div><span class="tile-label">Database</span></a>
@@ -7512,7 +7514,7 @@ function gantiTab(tabId) {
   const classSheetInactive = "tile";
 
   // Tab yang tidak lagi tampil langsung di bottom bar, melainkan dipindah ke lembar "Akses"
-  const tabDiSheetAkses = ['absensi', 'piket', 'kebersihan', 'siswa', 'prestasi', 'pelanggaran', 'panduan', 'laporan'];
+  const tabDiSheetAkses = ['absensi', 'piket', 'kebersihan', 'siswa', 'panduan', 'laporan'];
 
   const bolehAbsensi = !!(state.user && (
     state.user.peran === 'Admin' ||
@@ -7994,7 +7996,7 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
     }
 
     // ---------- PROFIL SAYA (akun Siswa) ----------
-    function muatProfilSaya() {
+    function muatProfilSaya(paksa) {
       if (!state.user || state.user.peran !== 'Siswa') return;
       const nis = String(state.user.username);
       const sw = (state.siswa || []).find(function(x) { return x && String(x.nis) === nis; }) || {};
@@ -8007,8 +8009,7 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
       if (loader) loader.classList.remove('hidden');
       if (isi) isi.classList.add('hidden');
 
-      google.script.run
-        .withSuccessHandler(function(res) {
+      const terapkan = function(res) {
           if (loader) loader.classList.add('hidden');
           if (!res || !res.sukses) {
             tampilkanNotif('Gagal memuat profil: ' + ((res && res.pesan) || 'tidak diketahui'), 'error');
@@ -8039,6 +8040,14 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
           }
           if (isi) { isi.innerHTML = html; isi.classList.remove('hidden'); }
           deferLucide();
+      };
+      // Pakai data tersimpan (maks. 10 menit) agar membuka Profil tidak selalu menarik data ke server
+      const simpan = window.__profilSayaCache;
+      if (!paksa && simpan && simpan.nis === nis && (Date.now() - simpan.t) < 600000) { terapkan(simpan.res); return; }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.sukses) window.__profilSayaCache = { nis: nis, res: res, t: Date.now() };
+          terapkan(res);
         })
         .withFailureHandler(function(err) {
           if (loader) loader.classList.add('hidden');
@@ -8261,7 +8270,7 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
               tampilkanNotif(res.pesan, "success");
               tutupModalDetailSiswa();
               muatDataAplikasi();
-              if (state.user && state.user.peran === 'Siswa') muatProfilSaya();
+              if (state.user && state.user.peran === 'Siswa') muatProfilSaya(true);
             } else {
               tampilkanNotif(res.pesan, "warning");
             }
@@ -10835,7 +10844,7 @@ function kbsRiwayat(d) {
   }
 
   function seimbangkanNav() {
-    var kiri = ['btn-m-dashboard', 'btn-m-input-poin'], kanan = ['btn-m-log', 'btn-m-pengaturan'];
+    var kiri = ['btn-m-dashboard', 'btn-m-prestasi', 'btn-m-input-poin'], kanan = ['btn-m-pelanggaran', 'btn-m-log', 'btn-m-pengaturan'];
     var hitung = function (a) { return a.filter(function (i) { var e = $(i); return e && !e.classList.contains('hidden'); }).length; };
     var d = hitung(kiri) - hitung(kanan);
     var sp = document.querySelectorAll('#nav-bawah .nb-sp');
@@ -10873,7 +10882,7 @@ function kbsRiwayat(d) {
     if (jSiswa && typeof muatProfilSaya === 'function') muatProfilSaya();
     if (tabId === 'prestasi' || tabId === 'pelanggaran') renderRiwayatSiswa();
     var fab = $('btn-m-akses');
-    if (fab) fab.classList.toggle('aktif', ['absensi', 'piket', 'kebersihan', 'siswa', 'prestasi', 'pelanggaran', 'panduan', 'laporan'].indexOf(tabId) !== -1);
+    if (fab) fab.classList.toggle('aktif', ['absensi', 'piket', 'kebersihan', 'siswa', 'panduan', 'laporan'].indexOf(tabId) !== -1);
     seimbangkanNav(); renderUbin(); isiTanggal();
   };
 
