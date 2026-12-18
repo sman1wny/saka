@@ -26,16 +26,8 @@
   <script defer src="https://unpkg.com/lucide@latest"></script>
   <!-- Chart.js CDN -->
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- HTML2Canvas CDN for Instant Certificate Export -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <!-- jsPDF for Instant A4 PDF Export -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- jsPDF-AutoTable untuk membuat tabel rapi di ekspor PDF -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
-  <!-- SheetJS untuk ekspor Excel (.xlsx) -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <!-- html-docx-js untuk ekspor Word (.docx) -->
-  <script defer src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script>
+  <!-- Pustaka ekspor (html2canvas, jsPDF, AutoTable, SheetJS, html-docx) dimuat saat dibutuhkan: lihat skrip "saka-lazy" -->
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
 
   <style>400;500;600;700;800&display=swap');
 
@@ -478,6 +470,12 @@ html #hdr-halaman .header-progress-track{bottom:0}
 /* Overlay popup: buram latar layar penuh itu mahal di HP, latar gelap sudah cukup */
 .fixed.inset-0[class*="backdrop-blur"]{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 #foto-bukti-img{transition:opacity .15s}
+/* Ringankan efek kaca: latar buram (blur) pada elemen besar membuat popup & geser menu patah-patah di komputer lama */
+html [id^="modal-"].fixed > div:not(#_x){-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff linear-gradient(145deg,rgba(255,255,255,.99),rgba(248,250,252,.97)) !important}
+html #sidebar-nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,255,255,.82)) !important}
+html #main-app header{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(150deg,rgba(255,255,255,.80),rgba(255,255,255,.62)) !important}
+.backdrop-blur-sm,.backdrop-blur-md{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9) !important}
 </style>
 </head>
 
@@ -3951,14 +3949,14 @@ html #hdr-halaman .header-progress-track{bottom:0}
     }
 
     function kartuPesan(x, warna, tambahan) {
-      const gambar = escapeHtml(x.foto || (x.gambar ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.gambar) + '&sz=w1200' : ''));
+      const gambar = escapeHtml(x.foto || (x.gambar ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.gambar) + '&sz=w800' : ''));
       const pdf = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(x.foto || '');
-      const pratinjau = pdf ? 'https://drive.google.com/thumbnail?id=' + pdf[1] + '&sz=w1200' : gambar;
+      const pratinjau = pdf ? 'https://drive.google.com/thumbnail?id=' + pdf[1] + '&sz=w800' : gambar;
       return `<article class="border ${warna} rounded-xl p-3 space-y-1.5">
         <p class="text-sm font-bold text-slate-900">${escapeHtml(x.judul)}</p>
         <p class="text-[11px] text-slate-500">${escapeHtml(x.tanggal)}${x.kelas ? ', kelas ' + escapeHtml(x.kelas) : ''}</p>
         ${x.isi ? `<p class="text-xs text-slate-700 whitespace-pre-line">${escapeHtml(x.isi)}</p>` : ''}
-        ${gambar ? `<a href="${gambar}" target="_blank" rel="noopener"><img src="${pratinjau}" alt="${pdf ? 'Pratinjau PDF' : 'Gambar pesan'}" referrerpolicy="no-referrer" class="w-full rounded-lg"></a>` : ''}
+        ${gambar ? `<a href="${gambar}" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="${pratinjau}" alt="${pdf ? 'Pratinjau PDF' : 'Gambar pesan'}" referrerpolicy="no-referrer" class="w-full rounded-lg"></a>` : ''}
         ${pdf ? `<a href="${gambar}" target="_blank" rel="noopener" class="inline-block text-xs font-bold text-emerald-700 underline">Buka PDF</a>` : ''}
         ${x.motivasi ? `<p class="text-xs italic text-emerald-800 bg-emerald-50 rounded-lg p-2">${escapeHtml(x.motivasi)}</p>` : ''}
         ${tambahan || ''}
@@ -10550,6 +10548,100 @@ function kbsRiwayat(d) {
   isiTanggal(); seimbangkanNav();
 })();
 
+</script>
+<script id="saka-lazy">
+/* ===================================================================
+   PERFORMA: pustaka ekspor dimuat saat dipakai, foto dipanaskan sebelum diklik,
+   hapus pengumuman / biodata berubah seketika (dikembalikan bila server gagal).
+   =================================================================== */
+(function () {
+  'use strict';
+  var CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+  var SUMBER = {
+    h2c:  [CDN + 'html2canvas/1.4.1/html2canvas.min.js'],
+    pdf:  [CDN + 'jspdf/2.5.1/jspdf.umd.min.js', CDN + 'jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js'],
+    xlsx: [CDN + 'xlsx/0.18.5/xlsx.full.min.js'],
+    docx: ['https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js']
+  };
+  var janji = {};
+  function skrip(u) {
+    return new Promise(function (ok, gagal) {
+      var s = document.createElement('script');
+      s.src = u; s.async = false;
+      s.onload = ok; s.onerror = function () { s.remove(); gagal(new Error('MUAT_GAGAL')); };
+      document.head.appendChild(s);
+    });
+  }
+  function muat(k) {
+    if (!janji[k]) {
+      janji[k] = SUMBER[k].reduce(function (p, u) { return p.then(function () { return skrip(u); }); }, Promise.resolve())
+        .catch(function (e) { delete janji[k]; throw e; });
+    }
+    return janji[k];
+  }
+  function bungkus(nama, kunci) {
+    var asli = window[nama];
+    if (typeof asli !== 'function') return;
+    window[nama] = function () {
+      var self = this, arg = arguments;
+      return Promise.all(kunci.map(muat)).then(function () { return asli.apply(self, arg); }).catch(function (e) {
+        if (e && e.message === 'MUAT_GAGAL') { alert('Modul ekspor belum bisa dimuat. Periksa koneksi internet lalu coba lagi.'); return; }
+        throw e;
+      });
+    };
+  }
+  bungkus('eksporTabelKePDF', ['pdf']);
+  bungkus('eksporTabelKeWord', ['docx']);
+  bungkus('eksporTabelKeExcel', ['xlsx']);
+  bungkus('generatePdfPiagam', ['h2c', 'pdf']);
+
+  // ---- Foto bukti: mulai diunduh saat kursor/jari menyentuh tombolnya, sebelum diklik ----
+  var sudah = {};
+  function idDrive(u) { var m = String(u).match(/[?&]id=([\w-]{10,})/) || String(u).match(/\/d\/([\w-]{10,})/); return m && m[1]; }
+  function panaskanFoto(ev) {
+    var t = ev.target && ev.target.closest && ev.target.closest('[onclick*="tampilkanFotoBukti"]');
+    if (!t) return;
+    var m = (t.getAttribute('onclick') || '').match(/tampilkanFotoBukti\('([^']+)'/);
+    if (!m) return;
+    var link = m[1];
+    if (link === '-' || /drive\.google\.com\/file\//.test(link) || sudah[link]) return;
+    sudah[link] = 1;
+    var id = /drive\.google\.com/.test(link) ? idDrive(link) : null;
+    var im = new Image(); im.decoding = 'async';
+    im.src = id ? 'https://lh3.googleusercontent.com/d/' + id : link;
+  }
+  document.addEventListener('mouseover', panaskanFoto, { passive: true });
+  document.addEventListener('touchstart', panaskanFoto, { passive: true });
+
+  // ---- Hapus pengumuman & biodata: baris hilang seketika, kembali bila server menolak ----
+  function hapusCepat(opsi) {
+    var arr = state[opsi.kunci] || [];
+    var idx = arr.findIndex(function (x) { return String(x.id) === String(opsi.id); });
+    var item = idx > -1 ? arr[idx] : null;
+    if (item) { state[opsi.kunci] = arr.filter(function (x) { return x !== item; }); opsi.render(); }
+    function pulihkan(pesan, tipe) {
+      if (item && state[opsi.kunci].indexOf(item) === -1) { state[opsi.kunci].splice(Math.max(0, idx), 0, item); opsi.render(); }
+      tampilkanNotif(pesan, tipe || 'warning');
+    }
+    var jalan = google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.sukses) tampilkanNotif(res.pesan, 'success'); else pulihkan((res && res.pesan) || 'Gagal menghapus.', 'warning');
+        window.muatDataAplikasi();
+      })
+      .withFailureHandler(function (err) { pulihkan('Gagal menghapus: ' + ((err && err.message) || 'koneksi bermasalah.'), 'error'); });
+    jalan[opsi.fungsi].apply(jalan, opsi.args);
+  }
+  if (typeof window.konfirmasiHapusPengumuman === 'function') window.konfirmasiHapusPengumuman = function (id) {
+    if (!confirm('Yakin ingin menghapus pengumuman ini? Tindakan ini tidak dapat dibatalkan.')) return;
+    hapusCepat({ kunci: 'pengumuman', id: id, fungsi: 'hapusPengumuman', args: [state.user.token, state.user.peran, id],
+      render: function () { renderBannerPengumuman(); renderDaftarPengumumanAdmin(); } });
+  };
+  if (typeof window.konfirmasiHapusBiodataPegawai === 'function') window.konfirmasiHapusBiodataPegawai = function (id, jenis) {
+    if (!confirm('Yakin ingin menghapus biodata ini?')) return;
+    hapusCepat({ kunci: 'biodataPegawai', id: id, fungsi: 'hapusBiodataPegawai', args: [state.user.token, state.user.peran, id],
+      render: function () { renderDaftarBiodataPegawaiAdmin('Guru'); renderDaftarBiodataPegawaiAdmin('Staf'); } });
+  };
+})();
 </script>
 </body>
 
