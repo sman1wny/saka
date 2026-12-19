@@ -1,6 +1,6 @@
 // Service worker SAKA SMANWAY: cukup agar aplikasi bisa dipasang & halaman utama cepat dibuka.
 // Data (Apps Script) TIDAK pernah di-cache di sini: hanya permintaan satu-alamat (same-origin).
-const VERSI = 'saka-v3';
+const VERSI = 'saka-v5';
 const INTI = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -15,6 +15,7 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;   // API Apps Script & lainnya: langsung ke jaringan
   if (r.headers.has('range') || u.pathname.endsWith('.mp4')) return; // video latar: jangan di-cache
+  if (u.searchParams.has('cek')) return;                              // halaman verifikasi piagam: selalu langsung ke jaringan
   // Jaringan dulu (selalu versi terbaru), cache hanya jika offline.
   e.respondWith(
     fetch(r).then(res => {
