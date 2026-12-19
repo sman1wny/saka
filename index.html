@@ -435,6 +435,7 @@ html body{font-family:'Inter','Plus Jakarta Sans',system-ui,-apple-system,'Segoe
 .ubin-kotak .ik{width:40px;height:40px}
 .ubin:hover .ubin-kotak,.ubin:focus-visible .ubin-kotak{border-color:#2196f3}
 .ubin-angka{position:absolute;top:-5px;right:-5px;min-width:20px;border-radius:10px;background:#1976d2;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;padding:0 5px;box-shadow:0 1px 3px rgba(15,23,42,.25)}
+.ubin-angka.merah{background:#e11d48}.ubin-angka.hijau{background:#059669}.ubin-angka.ungu{background:#4f46e5}
 .ubin-label{font-size:11px;font-weight:700;color:var(--biru);text-transform:uppercase;text-align:center;line-height:1.25}
 
 /* ===================================================================
@@ -706,56 +707,6 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           </div>
 
           <div id="beranda-utama" class="space-y-5">
-          <!-- Stats Cards Grid -->
-          <div id="stat-cards-grid" class="grid grid-cols-3 gap-3 w-full">
-            <div
-              class="bg-gradient-to-br from-rose-500 to-pink-600 p-4 md:p-6 rounded-2xl shadow-md text-white flex flex-col sm:flex-row justify-between items-start sm:items-center relative overflow-hidden h-28 sm:h-auto">
-              <div
-                class="absolute -bottom-4 -right-4 w-16 h-16 sm:w-20 sm:h-20 bg-white/10 rounded-full blur-xl pointer-events-none">
-              </div>
-              <div class="min-w-0 z-10 flex flex-col justify-between h-full sm:h-auto">
-                <p class="text-[9px] md:text-xs text-rose-100 font-extrabold tracking-widest uppercase">Pelanggaran</p>
-                <h3 id="stat-pelanggaran" class="text-xl md:text-3xl font-black leading-none mt-1">0</h3>
-              </div>
-              <div
-                class="bg-white/20 p-2 rounded-xl text-white shadow-inner hidden xs:block z-10 self-end sm:self-auto mt-2 sm:mt-0">
-                <i data-lucide="alert-triangle" class="w-5 h-5 md:w-6 md:h-6"></i>
-              </div>
-            </div>
-
-            <div
-              class="bg-gradient-to-br from-emerald-500 to-teal-600 p-4 md:p-6 rounded-2xl shadow-md text-white flex flex-col sm:flex-row justify-between items-start sm:items-center relative overflow-hidden h-28 sm:h-auto">
-              <div
-                class="absolute -bottom-4 -right-4 w-16 h-16 sm:w-20 sm:h-20 bg-white/10 rounded-full blur-xl pointer-events-none">
-              </div>
-              <div class="min-w-0 z-10 flex flex-col justify-between h-full sm:h-auto">
-                <p class="text-[9px] md:text-xs text-emerald-100 font-extrabold tracking-widest uppercase">Prestasi</p>
-                <h3 id="stat-prestasi" class="text-xl md:text-3xl font-black leading-none mt-1">0</h3>
-              </div>
-              <div
-                class="bg-white/20 p-2 rounded-xl text-white shadow-inner hidden xs:block z-10 self-end sm:self-auto mt-2 sm:mt-0">
-                <i data-lucide="award" class="w-5 h-5 md:w-6 md:h-6"></i>
-              </div>
-            </div>
-
-            <div
-              class="bg-gradient-to-br from-indigo-500 to-violet-600 p-4 md:p-6 rounded-2xl shadow-md text-white flex flex-col sm:flex-row justify-between items-start sm:items-center relative overflow-hidden h-28 sm:h-auto">
-              <div
-                class="absolute -bottom-4 -right-4 w-16 h-16 sm:w-20 sm:h-20 bg-white/10 rounded-full blur-xl pointer-events-none">
-              </div>
-              <div class="min-w-0 z-10 flex flex-col justify-between h-full sm:h-auto">
-                <p id="stat-siswa-label"
-                  class="text-[9px] md:text-xs text-indigo-100 font-extrabold tracking-widest uppercase truncate">Siswa
-                </p>
-                <h3 id="stat-siswa" class="text-xl md:text-3xl font-black leading-none mt-1">0</h3>
-              </div>
-              <div
-                class="bg-white/20 p-2 rounded-xl text-white shadow-inner hidden xs:block z-10 self-end sm:self-auto mt-2 sm:mt-0">
-                <span id="stat-siswa-icon-box" class="block"><i data-lucide="shield" class="w-5 h-5 md:w-6 md:h-6"></i></span>
-              </div>
-            </div>
-          </div>
-
           <!-- Siswa Berpredikat Teladan (tampil untuk semua peran) -->
           <div id="teladan-dashboard-card" class="bg-gradient-to-br from-amber-50 to-white p-5 md:p-6 rounded-2xl border border-amber-200/70 shadow-sm space-y-4 w-full">
             <div class="flex items-start justify-between gap-3">
@@ -3288,8 +3239,9 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
   </div>
 
   <!-- TEMPLATE PIAGAM EKSLUSIF ELEKTRONIK (OFF-SCREEN / HIDDEN TEMPLATE) -->
-  <div id="piagam-container-hidden"
-    class="fixed -left-[9999px] top-0 w-[1000px] h-[707px] bg-white text-slate-800 p-12 border-[16px] border-double border-amber-500 rounded-3xl overflow-hidden flex flex-col justify-between font-serif relative">
+  <div id="piagam-container-hidden" aria-hidden="true"
+    style="position:fixed;left:-9999px;top:0;pointer-events:none"
+    class="w-[1000px] h-[707px] bg-white text-slate-800 p-12 border-[16px] border-double border-amber-500 rounded-3xl overflow-hidden flex flex-col justify-between font-serif">
     <!-- Gold Premium Background Texture & Watermark -->
     <div class="absolute inset-0 bg-amber-50/15 pointer-events-none"></div>
     <div class="absolute inset-3 border-2 border-amber-300 pointer-events-none rounded-2xl"></div>
@@ -10819,6 +10771,11 @@ function kbsRiwayat(d) {
       return l && l.tipe === tipe && String(l.nis || '').split(',').map(function (n) { return n.trim(); }).indexOf(nis) > -1;
     }).length;
   }
+  window.bukaLogTipe = function (tipe) {
+    gantiTab('log');
+    var f = $('filter-log-tipe');
+    if (f) { f.value = tipe; if (typeof saringTabelLog === 'function') saringTabelLog(); }
+  };
   window.bukaStatusKarakter = function () {
     var el = $('student-only-dashboard');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -10834,10 +10791,22 @@ function kbsRiwayat(d) {
     UBIN.forEach(function (u) {
       if (u[0] === 'karakter' && !isSiswa) return;
       var b = $('btn-tab-' + u[0]);
-      if (b && b.classList.contains('hidden')) return;
+      // Prestasi & Pelanggaran untuk staf tidak punya tab sendiri: ubinnya tetap tampil (membuka Riwayat Log dengan filter).
+      var ubinLog = !isSiswa && (u[0] === 'prestasi' || u[0] === 'pelanggaran');
+      if (!ubinLog && b && b.classList.contains('hidden')) return;
       var label = (u[0] === 'siswa' && isSiswa) ? 'Profil' : u[1];
-      var angka = (isSiswa && (u[0] === 'prestasi' || u[0] === 'pelanggaran' || u[0] === 'karakter')) ? '<b class="ubin-angka">' + angkaUbinSiswa(u[0]) + '</b>' : '';
-      var aksi = u[0] === 'karakter' ? 'bukaStatusKarakter()' : 'gantiTab(\'' + u[0] + '\')';
+      var nilai = null;
+      if (isSiswa) {
+        if (u[0] === 'prestasi' || u[0] === 'pelanggaran' || u[0] === 'karakter') nilai = angkaUbinSiswa(u[0]);
+      } else if (u[0] === 'prestasi' || u[0] === 'pelanggaran') {
+        var tp = u[0] === 'prestasi' ? 'Prestasi' : 'Pelanggaran';
+        nilai = (state.log || []).filter(function (l) { return l && l.tipe === tp; }).length;
+      } else if (u[0] === 'siswa') {
+        nilai = (state.siswaAktif || []).length;
+      }
+      var warna = u[0] === 'pelanggaran' ? ' merah' : (u[0] === 'prestasi' ? ' hijau' : (u[0] === 'siswa' ? ' ungu' : ''));
+      var angka = nilai !== null ? '<b class="ubin-angka' + warna + '">' + nilai + '</b>' : '';
+      var aksi = u[0] === 'karakter' ? 'bukaStatusKarakter()' : (ubinLog ? 'bukaLogTipe(\'' + (u[0] === 'prestasi' ? 'Prestasi' : 'Pelanggaran') + '\')' : 'gantiTab(\'' + u[0] + '\')');
       html += '<button type="button" class="ubin" onclick="' + aksi + '"><span class="ubin-kotak"><span class="ik ik-' + u[2] + '"></span>' + angka + '</span><span class="ubin-label">' + label + '</span></button>';
     });
     if (kotak.__html !== html) { kotak.innerHTML = html; kotak.__html = html; }
