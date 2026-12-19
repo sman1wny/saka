@@ -29,7 +29,7 @@
   <!-- Pustaka ekspor (html2canvas, jsPDF, AutoTable, SheetJS, html-docx) dimuat saat dibutuhkan: lihat skrip "saka-lazy" -->
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
 
-  <style>400;500;600;700;800&display=swap');
+  <style>
 
     * {
       box-sizing: border-box;
@@ -720,7 +720,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
               </div>
               <span id="teladan-count-badge" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 whitespace-nowrap">0 siswa</span>
             </div>
-            <div id="teladan-dashboard-list" class="scroll-teladan grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-min content-start gap-2.5 max-h-[320px] pr-1.5 w-full"></div>
+            <div id="teladan-dashboard-list" style="max-height:320px;overflow-y:auto;overflow-x:hidden;min-height:0" class="scroll-teladan grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-min content-start gap-2.5 max-h-[320px] pr-1.5 w-full"></div>
             <p id="teladan-scroll-hint" class="hidden text-center text-[10px] font-bold text-amber-700/80">↓ Gulir ke bawah untuk melihat semua siswa</p>
           </div>
 
