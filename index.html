@@ -1640,7 +1640,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
 
           <!-- Sub-Tab Navigation -->
           <div
-            class="flex overflow-x-auto gap-2 pb-2.5 pt-1.5 no-scrollbar border-b border-slate-200/60 sticky top-[76px] z-30 bg-[#f8fafc]/95 backdrop-blur-md">
+            class="flex overflow-x-auto gap-2 pb-2.5 pt-1.5 no-scrollbar border-b border-slate-200/60">
             <button onclick="gantiSubPanduan('aktor')" id="btn-sub-aktor" class="px-4 py-2 rounded-xl text-xs font-black tracking-wide whitespace-nowrap transition-all duration-200 shadow-sm bg-slate-900 text-white">
               👥 Aktor & Peran
             </button>
@@ -1894,6 +1894,47 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
                 <p class="text-[11px] text-slate-400 font-semibold mt-1">Daftar bobot penilaian karakter resmi yang
                   ditarik langsung secara dinamis dari database.</p>
               </div>
+
+              <!-- Khusus Admin: tambah acuan poin baru (disimpan ke sheet Kategori) -->
+              <form id="admin-tambah-kategori-box" onsubmit="tambahKategoriPoin(event)" class="hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                <button type="button" id="btn-toggle-tambah-kategori" onclick="toggleTambahKategori()" aria-expanded="false" aria-controls="isi-tambah-kategori" class="w-full flex items-center justify-between gap-2 text-left">
+                  <h4 class="font-black text-xs text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-600"></i>
+                    <span>Tambah Acuan Poin (Khusus Admin)</span>
+                  </h4>
+                  <span class="flex items-center gap-1 text-[11px] font-bold text-indigo-600 shrink-0">
+                    <span id="label-toggle-tambah-kategori">Buka</span>
+                    <i id="ikon-toggle-tambah-kategori" data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200"></i>
+                  </span>
+                </button>
+                <div id="isi-tambah-kategori" class="hidden space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                  <div class="md:col-span-3">
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Tipe</label>
+                    <select id="kat-baru-tipe" required class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="Pelanggaran">Pelanggaran (mengurangi poin)</option>
+                      <option value="Prestasi">Prestasi (menambah poin)</option>
+                    </select>
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Kode</label>
+                    <input id="kat-baru-kode" type="text" maxlength="20" placeholder="Otomatis" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-indigo-500 uppercase">
+                  </div>
+                  <div class="md:col-span-5">
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Nama Aktivitas</label>
+                    <input id="kat-baru-nama" type="text" required maxlength="120" placeholder="Contoh: Membawa Rokok ke Sekolah" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-xs font-semibold bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Poin</label>
+                    <input id="kat-baru-poin" type="number" required min="1" step="1" placeholder="10" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <p class="text-[11px] text-slate-400 font-semibold">Kode dikosongkan = dibuat otomatis (PLG/PRE + nomor berikutnya). Isi poin sebagai angka positif; tanda +/- mengikuti tipe.</p>
+                  <button type="submit" id="btn-tambah-kategori" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4 rounded-lg transition-colors">Tambah</button>
+                </div>
+                </div>
+              </form>
 
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <!-- Pelanggaran Section -->
@@ -3494,7 +3535,10 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       const FUNGSI_BACA = /^(dapatkan|muat|get|ambil|cek|lihat)/i;
       const TANPA_CACHE = /^dapatkanDataAplikasi$/;
       // Tampilan baca-saja: langsung tampil dari cache, lalu diperbarui diam-diam di latar belakang.
-      const MODE_SWR = /^(dapatkanDataKebersihan|dapatkanDaftarHariLibur|dapatkanRekapAbsensi|dapatkanStatusAbsensiHariIni|dapatkanStatusPiketHariIni|dapatkanPesan|dapatkanStatusSinkronOtomatis)$/;
+      const MODE_SWR = /^(dapatkanDataKebersihan|dapatkanDaftarHariLibur|dapatkanRekapAbsensi|dapatkanStatusAbsensiHariIni|dapatkanStatusPiketHariIni|dapatkanPesan|dapatkanStatusSinkronOtomatis|dapatkanDaftarTahunSemesterAbsensi|dapatkanJadwalPiket|dapatkanDaftarTerlambatPresensi)$/;
+      // Formulir isian (absen & piket harian): tidak diganti diam-diam saat sedang diisi, tetapi dipakai dari cache lebih lama (tanpa memuat ulang)
+      const SEGAR_PANJANG = /^(dapatkanDaftarAbsensiHarian|dapatkanFormPiketHarian)$/;
+      const SEGAR_PANJANG_MS = 90000;
       const SEGAR_MS = 20000;            // lebih muda dari ini: pakai cache tanpa menghubungi server
       const MAKS_UMUR_MS = 30 * 60000;   // batas umur cache untuk mode tampil-dulu
       const cache = new Map();           // kunci -> { json, waktu, basi }
@@ -3546,7 +3590,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         const kunci = nama + '|' + JSON.stringify(args);
         const e = cache.get(kunci);
         const umur = e ? Date.now() - e.waktu : Infinity;
-        if (e && !e.basi && umur < SEGAR_MS) {            // masih segar: tampil seketika
+        if (e && !e.basi && umur < (SEGAR_PANJANG.test(nama) ? SEGAR_PANJANG_MS : SEGAR_MS)) {            // masih segar: tampil seketika
           mikro(function() { if (onSukses) onSukses(salin(e)); });
           return;
         }
@@ -5982,7 +6026,8 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           return;
         }
 
-        const kategoriFiltered = (state.kategori || []).filter(k => k && k.tipe === tipeSelected);
+        // Urutkan dari poin terkecil ke terbesar (poin sama: urut abjad nama)
+        const kategoriFiltered = (state.kategori || []).filter(k => k && k.tipe === tipeSelected).sort(function (a, b) { return (Number(a.poin) || 0) - (Number(b.poin) || 0) || String(a.nama).localeCompare(String(b.nama), 'id'); });
 
         let htmlKategoriOptions = `<option value="">-- Pilih Kategori ${tipeSelected} --</option>`;
         kategoriFiltered.forEach(k => {
@@ -6640,44 +6685,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         }
       }
 
-      const listPelanggaran = document.getElementById('panduan-list-pelanggaran');
-      const listPrestasi = document.getElementById('panduan-list-prestasi');
-      if (listPelanggaran && listPrestasi) {
-        let htmlListPelanggaran = '';
-        let htmlListPrestasi = '';
-        
-        const pelanggaranKategori = (state.kategori || []).filter(k => k && k.tipe === 'Pelanggaran');
-        const prestasiKategori = (state.kategori || []).filter(k => k && k.tipe === 'Prestasi');
-        
-        if (pelanggaranKategori.length === 0) {
-          htmlListPelanggaran = `<tr><td colspan="3" class="p-4 text-center text-slate-400 text-xs">Tidak ada data pelanggaran di database.</td></tr>`;
-        } else {
-          pelanggaranKategori.forEach(k => {
-            htmlListPelanggaran += `
-              <tr class="hover:bg-slate-50 border-b border-slate-100 transition">
-                <td class="p-3 font-bold text-slate-700">${k.id}</td>
-                <td class="p-3 font-semibold text-slate-800 leading-relaxed">${k.nama}</td>
-                <td class="p-3 text-center text-rose-600 font-extrabold whitespace-nowrap">-${k.poin} Poin</td>
-              </tr>`;
-          });
-        }
-
-        if (prestasiKategori.length === 0) {
-          htmlListPrestasi = `<tr><td colspan="3" class="p-4 text-center text-slate-400 text-xs">Tidak ada data prestasi di database.</td></tr>`;
-        } else {
-          prestasiKategori.forEach(k => {
-            htmlListPrestasi += `
-              <tr class="hover:bg-slate-50 border-b border-slate-100 transition">
-                <td class="p-3 font-bold text-slate-700">${k.id}</td>
-                <td class="p-3 font-semibold text-slate-800 leading-relaxed">${k.nama}</td>
-                <td class="p-3 text-center text-emerald-600 font-extrabold whitespace-nowrap">+${k.poin} Poin</td>
-              </tr>`;
-          });
-        }
-        
-        listPelanggaran.innerHTML = htmlListPelanggaran;
-        listPrestasi.innerHTML = htmlListPrestasi;
-      }
+      renderDaftarAcuanPoin();
 
       const selectKelas = document.getElementById('input-kelas');
       const filterLogKelas = document.getElementById('filter-log-kelas');
@@ -7468,7 +7476,8 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         return;
       }
 
-      const kategoriFiltered = (state.kategori || []).filter(k => k && k.tipe === tipeSelected);
+      // Urutkan dari poin terkecil ke terbesar (poin sama: urut abjad nama)
+      const kategoriFiltered = (state.kategori || []).filter(k => k && k.tipe === tipeSelected).sort(function (a, b) { return (Number(a.poin) || 0) - (Number(b.poin) || 0) || String(a.nama).localeCompare(String(b.nama), 'id'); });
       let html = `<option value="">-- Pilih Kategori ${tipeSelected} --</option>`;
       kategoriFiltered.forEach(k => {
         const selected = (idKategoriTerpilih && k.id === idKategoriTerpilih) ? 'selected' : '';
@@ -7945,6 +7954,9 @@ function pilihMenuAkses(tabId) {
         }
       });
       
+      const boxTambahKat = document.getElementById('admin-tambah-kategori-box');
+      if (boxTambahKat) boxTambahKat.classList.toggle('hidden', !(state.user && state.user.peran === 'Admin'));
+
       const target = document.getElementById(`sub-panduan-${subId}`);
       if (target) {
         target.classList.remove('hidden');
@@ -8799,6 +8811,162 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
           tampilkanNotif('Gagal menambahkan hari libur: ' + err.message, 'error');
         })
         .simpanHariLibur(state.user.token, state.user.peran, tanggal, keterangan);
+    }
+
+    // ===== Daftar Acuan Poin (Pelanggaran & Prestasi) + edit langsung oleh Admin =====
+    let idEditKategori = null;
+
+    function _adminAktifKategori() {
+      return !!(state.user && state.user.peran === 'Admin');
+    }
+
+    function _barisKategoriHtml(k, admin) {
+      const pel = k.tipe === 'Pelanggaran';
+      const warna = pel ? 'text-rose-600' : 'text-emerald-600';
+      const tanda = pel ? '-' : '+';
+      const idAman = escapeHtml(String(k.id));
+      if (admin && String(idEditKategori) === String(k.id)) {
+        return `
+          <tr class="bg-indigo-50/60 border-b border-indigo-100">
+            <td colspan="3" class="p-3">
+              <div class="flex flex-col gap-2">
+                <div class="text-[11px] font-black text-indigo-700 uppercase tracking-wider">Edit ${idAman}</div>
+                <input id="edit-kat-nama" type="text" maxlength="120" value="${escapeHtml(String(k.nama))}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                <div class="flex items-center gap-2">
+                  <label class="text-[11px] font-bold text-slate-500">Poin</label>
+                  <input id="edit-kat-poin" type="number" min="1" step="1" value="${Number(k.poin) || 1}" class="w-24 px-3 py-2 border border-slate-300 rounded-lg text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                  <div class="ml-auto flex gap-2">
+                    <button type="button" onclick="batalEditKategori()" class="px-3 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="button" id="btn-simpan-edit-kategori" onclick="simpanEditKategori('${idAman}')" class="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">Simpan</button>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>`;
+      }
+      const klik = admin ? ` onclick="mulaiEditKategori('${idAman}')" title="Klik untuk mengedit" style="cursor:pointer"` : '';
+      return `
+        <tr class="hover:bg-slate-50 border-b border-slate-100 transition"${klik}>
+          <td class="p-3 font-bold text-slate-700">${idAman}</td>
+          <td class="p-3 font-semibold text-slate-800 leading-relaxed">${escapeHtml(String(k.nama))}${admin ? ' <span class="text-indigo-400 text-[10px] font-bold whitespace-nowrap">✎ edit</span>' : ''}</td>
+          <td class="p-3 text-center ${warna} font-extrabold whitespace-nowrap">${tanda}${k.poin} Poin</td>
+        </tr>`;
+    }
+
+    function renderDaftarAcuanPoin() {
+      const listPelanggaran = document.getElementById('panduan-list-pelanggaran');
+      const listPrestasi = document.getElementById('panduan-list-prestasi');
+      if (!listPelanggaran || !listPrestasi) return;
+      const admin = _adminAktifKategori();
+      const urut = function (a, b) { return (Number(a.poin) || 0) - (Number(b.poin) || 0) || String(a.nama).localeCompare(String(b.nama), 'id'); };
+      const pelanggaran = (state.kategori || []).filter(k => k && k.tipe === 'Pelanggaran').sort(urut);
+      const prestasi = (state.kategori || []).filter(k => k && k.tipe === 'Prestasi').sort(urut);
+
+      listPelanggaran.innerHTML = pelanggaran.length === 0
+        ? `<tr><td colspan="3" class="p-4 text-center text-slate-400 text-xs">Tidak ada data pelanggaran di database.</td></tr>`
+        : pelanggaran.map(k => _barisKategoriHtml(k, admin)).join('');
+      listPrestasi.innerHTML = prestasi.length === 0
+        ? `<tr><td colspan="3" class="p-4 text-center text-slate-400 text-xs">Tidak ada data prestasi di database.</td></tr>`
+        : prestasi.map(k => _barisKategoriHtml(k, admin)).join('');
+    }
+
+    function mulaiEditKategori(id) {
+      if (!_adminAktifKategori()) return;
+      idEditKategori = id;
+      renderDaftarAcuanPoin();
+      const el = document.getElementById('edit-kat-nama');
+      if (el) { el.focus(); el.select(); }
+    }
+
+    function batalEditKategori() {
+      idEditKategori = null;
+      renderDaftarAcuanPoin();
+    }
+
+    function simpanEditKategori(id) {
+      if (!_adminAktifKategori()) { tampilkanNotif('Fitur ini khusus Admin.', 'warning'); return; }
+      const nama = (document.getElementById('edit-kat-nama').value || '').trim();
+      const poin = Number(document.getElementById('edit-kat-poin').value);
+      if (!nama) { tampilkanNotif('Nama aktivitas wajib diisi.', 'warning'); return; }
+      if (!(poin > 0) || Math.floor(poin) !== poin) { tampilkanNotif('Poin harus berupa angka bulat lebih dari 0.', 'warning'); return; }
+
+      const btn = document.getElementById('btn-simpan-edit-kategori');
+      const teksAsli = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.sukses) {
+            tampilkanNotif(res.pesan, 'success');
+            idEditKategori = null;
+            const k = (state.kategori || []).find(x => String(x.id) === String(id));
+            if (k) { k.nama = nama; k.poin = poin; }   // tampil langsung, lalu sinkron dari sheet
+            renderDaftarAcuanPoin();
+            muatDataAplikasi();
+          } else {
+            btn.disabled = false;
+            btn.innerHTML = teksAsli;
+            tampilkanNotif((res && res.pesan) || 'Gagal menyimpan perubahan.', 'warning');
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = teksAsli;
+          tampilkanNotif('Gagal menyimpan perubahan: ' + ((err && err.message) || 'koneksi bermasalah.'), 'error');
+        })
+        .ubahKategoriPoin(state.user.token, state.user.peran, id, nama, poin);
+    }
+
+    // Minimize / maximize form Tambah Acuan Poin (default: diminimalkan)
+    function toggleTambahKategori(paksaTutup) {
+      const isi = document.getElementById('isi-tambah-kategori');
+      const btn = document.getElementById('btn-toggle-tambah-kategori');
+      const label = document.getElementById('label-toggle-tambah-kategori');
+      const ikon = document.getElementById('ikon-toggle-tambah-kategori');
+      if (!isi || !btn) return;
+      const buka = paksaTutup === true ? false : isi.classList.contains('hidden');
+      isi.classList.toggle('hidden', !buka);
+      btn.setAttribute('aria-expanded', buka ? 'true' : 'false');
+      if (label) label.textContent = buka ? 'Tutup' : 'Buka';
+      if (ikon) ikon.style.transform = buka ? 'rotate(180deg)' : '';
+    }
+
+    // Khusus Admin: tambah acuan poin (kategori) baru ke sheet Kategori
+    function tambahKategoriPoin(e) {
+      e.preventDefault();
+      if (!(state.user && state.user.peran === 'Admin')) { tampilkanNotif('Fitur ini khusus Admin.', 'warning'); return; }
+      const tipe = document.getElementById('kat-baru-tipe').value;
+      const kode = document.getElementById('kat-baru-kode').value.trim().toUpperCase();
+      const nama = document.getElementById('kat-baru-nama').value.trim();
+      const poin = Number(document.getElementById('kat-baru-poin').value);
+      if (!nama) { tampilkanNotif('Nama aktivitas wajib diisi.', 'warning'); return; }
+      if (!(poin > 0) || Math.floor(poin) !== poin) { tampilkanNotif('Poin harus berupa angka bulat lebih dari 0.', 'warning'); return; }
+
+      const btn = document.getElementById('btn-tambah-kategori');
+      const teksAsli = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerHTML = teksAsli;
+          if (res && res.sukses) {
+            tampilkanNotif(res.pesan, 'success');
+            document.getElementById('admin-tambah-kategori-box').reset();
+            toggleTambahKategori(true); // minimize kembali setelah sukses
+            muatDataAplikasi(); // muat ulang daftar kategori dari sheet (otomatis terurut)
+          } else {
+            tampilkanNotif((res && res.pesan) || 'Gagal menambahkan acuan poin.', 'warning');
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = teksAsli;
+          tampilkanNotif('Gagal menambahkan acuan poin: ' + ((err && err.message) || 'koneksi bermasalah.'), 'error');
+        })
+        .tambahKategoriPoin(state.user.token, state.user.peran, kode, nama, tipe, poin);
     }
 
     function hapusHariLiburItem(tanggal) {
