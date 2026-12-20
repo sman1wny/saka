@@ -2097,22 +2097,23 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
             <p id="info-filter-laporan" class="hidden text-xs font-semibold text-indigo-600 -mt-3 mb-4"></p>
 
             <!-- Tabel Hasil Pencarian -->
-            <div class="overflow-x-auto rounded-xl border border-slate-200/50 hidden md:block w-full">
-              <table class="w-full text-left border-collapse">
+            <div class="rounded-xl border border-slate-200/50 hidden md:block w-full overflow-hidden">
+              <table class="w-full text-left border-collapse" style="table-layout:fixed">
+                <colgroup>
+                  <col style="width:15%"><col style="width:27%"><col style="width:26%"><col style="width:20%"><col style="width:12%">
+                </colgroup>
                 <thead class="sticky top-0 z-20 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200 shadow-sm">
-                  <tr class="text-slate-500 font-extrabold text-xs uppercase tracking-wider">
-                    <th class="p-4 w-20 bg-slate-50/95 backdrop-blur-sm">Waktu</th>
-                    <th class="p-4 bg-slate-50/95 backdrop-blur-sm">Siswa (NIS)</th>
-                    <th class="p-4 bg-slate-50/95 backdrop-blur-sm">Aktivitas</th>
-                    <th class="p-4 bg-slate-50/95 backdrop-blur-sm">Tipe</th>
-                    <th class="p-4 text-center bg-slate-50/95 backdrop-blur-sm">Poin</th>
-                    <th class="p-4 bg-slate-50/95 backdrop-blur-sm">Catatan</th>
-                    <th class="p-4 bg-slate-50/95 backdrop-blur-sm">Penilai</th>
+                  <tr class="text-slate-500 font-extrabold text-[11px] uppercase tracking-wider">
+                    <th class="px-3 py-3 bg-slate-50/95 backdrop-blur-sm">Waktu / Tipe / Poin</th>
+                    <th class="px-3 py-3 bg-slate-50/95 backdrop-blur-sm">Siswa (NIS)</th>
+                    <th class="px-3 py-3 bg-slate-50/95 backdrop-blur-sm">Aktivitas</th>
+                    <th class="px-3 py-3 bg-slate-50/95 backdrop-blur-sm">Catatan</th>
+                    <th class="px-3 py-3 bg-slate-50/95 backdrop-blur-sm">Penilai</th>
                   </tr>
                 </thead>
                 <tbody id="tabel-body-laporan" class="text-sm text-slate-600 divide-y divide-slate-100">
                   <tr>
-                    <td colspan="7" class="p-8 text-center text-slate-400">
+                    <td colspan="5" class="p-8 text-center text-slate-400">
                       <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3 opacity-20"></i>
                       Silakan atur filter rentang waktu dan klik "Tarik Data" untuk menampilkan laporan.
                     </td>
@@ -9887,7 +9888,7 @@ function prosesTarikLaporan() {
 
   // Tampilkan pesan loading di tabel
   const tbody = document.getElementById('tabel-body-laporan');
-  tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500 font-medium animate-pulse">Mencari data historis... Mohon tunggu sebentar.</td></tr>`;
+  tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-500 font-medium animate-pulse">Mencari data historis... Mohon tunggu sebentar.</td></tr>`;
   
   // Sembunyikan tombol ekspor & pagination saat proses pencarian
   document.getElementById('wrapper-ekspor-laporan').classList.add('hidden');
@@ -9899,7 +9900,7 @@ function prosesTarikLaporan() {
   google.script.run
     .withSuccessHandler(suksesTarikLaporan)
     .withFailureHandler(function(err){
-       tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-red-500">Terjadi kesalahan: ${err.message}</td></tr>`;
+       tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-red-500">Terjadi kesalahan: ${err.message}</td></tr>`;
     })
     .tarikLaporanKhusus(state.user.token, state.user.peran, tglAwal, tglAkhir, jenisData);
 }
@@ -9909,7 +9910,7 @@ function suksesTarikLaporan(response) {
   const wrapperEkspor = document.getElementById('wrapper-ekspor-laporan');
   
   if (!response.sukses) {
-    tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-red-500">${response.pesan}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-red-500">${response.pesan}</td></tr>`;
     return;
   }
 
@@ -9921,7 +9922,7 @@ function suksesTarikLaporan(response) {
 
   if (dataLaporanGlobal.length === 0) {
     const adaFilter = !!((document.getElementById('filter-kelas-laporan') || {}).value || ((document.getElementById('filter-siswa-laporan') || {}).value || '').trim());
-    tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500">${adaFilter ? 'Tidak ada data yang cocok dengan filter kelas/siswa tersebut.' : 'Tidak ada data yang ditemukan pada rentang waktu tersebut.'}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-500">${adaFilter ? 'Tidak ada data yang cocok dengan filter kelas/siswa tersebut.' : 'Tidak ada data yang ditemukan pada rentang waktu tersebut.'}</td></tr>`;
     wrapperEkspor.classList.add('hidden');
     const paginationBox = document.getElementById('laporan-pagination-container');
     if (paginationBox) { paginationBox.classList.add('hidden'); paginationBox.classList.remove('flex'); }
@@ -9999,6 +10000,20 @@ function resetFilterLaporan() {
   tampilkanInfoFilterLaporan();
 }
 
+// Lencana status siswa (Keluar/Pindah) versi kecil untuk tabel Laporan agar kolom tetap ringkas.
+function lencanaStatusKecilLaporan(nisCell) {
+  const daftar = String(nisCell || '').split(',').map(function(n) { return n.trim(); }).filter(Boolean);
+  let html = '';
+  daftar.forEach(function(n) {
+    const sw = (state.siswa || []).find(function(x) { return x.nis === n; });
+    if (sw && !statusSiswaAktif(sw)) {
+      const warna = sw.status === 'Keluar' ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-amber-700 bg-amber-50 border-amber-200';
+      html += `<span class="inline-block align-middle text-[8px] leading-none font-bold ${warna} border px-1 py-[1px] rounded ml-1 whitespace-nowrap">${daftar.length > 1 ? escapeHtml(sw.nama) + ': ' : ''}${escapeHtml(sw.status)}</span>`;
+    }
+  });
+  return html;
+}
+
 function renderTabelLaporan() {
   const tbody = document.getElementById('tabel-body-laporan');
   const kartuLaporanContainer = document.getElementById('kartu-laporan-container');
@@ -10039,22 +10054,24 @@ function renderTabelLaporan() {
     const fileProofLinkHtml = buatFileProofLinkHtml(row.linkFoto);
 
     barisHtml += `
-      <tr class="hover:bg-slate-50 border-b border-slate-100">
-        <td class="p-4 text-xs text-slate-400 font-semibold whitespace-nowrap">${formatWaktuTabelHtml(row.tanggal)}</td>
-        <td class="p-4">
-          <p class="font-extrabold text-slate-900 flex items-center space-x-1.5">
-            ${jumlahAnggota(row.nis) > 1 ? htmlAnggota(row.nis, row.nama) : `<span class="cursor-pointer hover:text-indigo-600 underline decoration-indigo-300 decoration-dotted" ${clickNameActionHtml}>${escapeHtml(row.nama)}</span>`}${lencanaStatusDariNis(row.nis)}
-          </p>
-          <p class="text-xs text-slate-400 font-semibold mt-0.5">${jumlahAnggota(row.nis) > 1 ? jumlahAnggota(row.nis) + ' siswa' : `NIS: ${escapeHtml(row.nis)} <span class="text-indigo-600">(${escapeHtml(studentClass)})</span>`}</p>
+      <tr class="hover:bg-slate-50 border-b border-slate-100 align-top">
+        <td class="px-3 py-3 text-[11px] leading-tight">
+          <div class="text-slate-500 font-semibold whitespace-nowrap">${formatWaktuTabelHtml(row.tanggal)}</div>
+          <div class="mt-1.5">${tipeLabel}</div>
+          <div class="mt-1 text-sm">${poinLabel}</div>
         </td>
-        <td class="p-4 text-slate-600 font-bold max-w-xs truncate">
+        <td class="px-3 py-3 break-words">
+          <p class="font-extrabold text-slate-900 text-[13px] leading-snug">
+            ${jumlahAnggota(row.nis) > 1 ? htmlAnggota(row.nis, row.nama) : `<span class="cursor-pointer hover:text-indigo-600 underline decoration-indigo-300 decoration-dotted" ${clickNameActionHtml}>${escapeHtml(row.nama)}</span>`}${lencanaStatusKecilLaporan(row.nis)}
+          </p>
+          <p class="text-[11px] text-slate-400 font-semibold mt-0.5">${jumlahAnggota(row.nis) > 1 ? jumlahAnggota(row.nis) + ' siswa' : `NIS: ${escapeHtml(row.nis)} <span class="text-indigo-600">(${escapeHtml(studentClass)})</span>`}</p>
+        </td>
+        <td class="px-3 py-3 text-slate-600 font-bold text-[13px] leading-snug break-words">
           <div>${escapeHtml(row.aktivitas)}</div>
           ${fileProofLinkHtml}
         </td>
-        <td class="p-4">${tipeLabel}</td>
-        <td class="p-4 text-center font-black text-sm">${poinLabel}</td>
-        <td class="p-4 text-xs text-slate-500 italic font-medium max-w-xs truncate" title="${escapeHtml(row.catatan)}">${escapeHtml(row.catatan)}</td>
-        <td class="p-4 text-xs font-bold text-slate-700">${escapeHtml(row.penilai)}</td>
+        <td class="px-3 py-3 text-xs text-slate-500 italic font-medium leading-snug break-words">${escapeHtml(row.catatan)}</td>
+        <td class="px-3 py-3 text-xs font-bold text-slate-700 break-words">${escapeHtml(row.penilai)}</td>
       </tr>`;
 
     kartuHtml += `
