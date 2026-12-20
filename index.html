@@ -776,7 +776,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
                 </h3>
                 <p class="text-[11px] text-slate-400 font-semibold mt-1.5">Target capaian untuk membuka tingkatan
                   apresiasi karakter yang lebih tinggi. Tombol unduh piagam akan tersedia bila kamu mencapai Lencana
-                  TELADAN.</p>
+                  TELADAN dan piagam sudah diterbitkan oleh sekolah.</p>
               </div>
               <div id="student-progress-container" class="space-y-3 py-1"></div>
             </div>
@@ -2162,7 +2162,23 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
                   <span>Pengaturan Piagam SAKA</span>
                 </h2>
                 <p class="text-[10px] text-slate-400 font-semibold mt-1">Sesuaikan format kustomisasi penerbitan
-                  piagam teladan otomatis siswa.</p>
+                  piagam teladan siswa. Piagam baru bisa diunduh siswa setelah Anda menerbitkannya.</p>
+              </div>
+
+              <div id="kartu-terbit-piagam" class="rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-2.5">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
+                  <i data-lucide="award" class="w-3.5 h-3.5"></i><span>Penerbitan Piagam Siswa</span>
+                </p>
+                <p id="terbit-piagam-status" class="text-[11px] font-semibold text-slate-600 leading-relaxed">Memuat status...</p>
+                <div class="flex gap-2">
+                  <button type="button" id="btn-terbit-piagam" onclick="ubahPenerbitanPiagam('terbit')" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-extrabold py-2.5 rounded-xl transition active:scale-95 text-xs shadow-sm flex items-center justify-center gap-1.5">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i><span>Terbitkan Piagam</span>
+                  </button>
+                  <button type="button" id="btn-cabut-piagam" onclick="ubahPenerbitanPiagam('cabut')" class="hidden bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold px-3.5 py-2.5 rounded-xl transition active:scale-95 text-xs">
+                    Tutup
+                  </button>
+                </div>
+                <p class="text-[10px] text-slate-400 leading-relaxed">Hanya siswa berlencana Teladan yang bisa mengunduh. Penerbitan berlaku untuk semester aktif dan otomatis tertutup saat semester diganti.</p>
               </div>
 
               <form id="form-pengaturan-sekolah" onsubmit="submitPengaturanSekolah(event)" class="space-y-3.5">
@@ -2233,6 +2249,12 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
                   <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-1">Poin Prestasi Piket Konsisten (per bulan)</label>
                   <input type="number" id="config-poin-piket" min="0" step="1" required placeholder="Contoh: 5" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/15 focus:border-amber-500 bg-slate-50/50 font-bold transition-all">
                   <p class="text-[10px] text-slate-400 pl-1 pt-0.5">Besar Poin Prestasi otomatis yang didapat siswa jika seluruh gilirannya piket "Selesai" sepanjang 1 bulan. Diberikan pada giliran piket terakhirnya bulan itu. Isi 0 untuk menonaktifkan fitur ini.</p>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-1">Poin Pelanggaran Tidak Piket (per giliran)</label>
+                  <input type="number" id="config-poin-tidak-piket" min="0" step="1" required placeholder="Contoh: 1" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/15 focus:border-amber-500 bg-slate-50/50 font-bold transition-all">
+                  <p class="text-[10px] text-slate-400 pl-1 pt-0.5">Poin Pelanggaran otomatis jika siswa berstatus "Tidak Selesai" pada giliran piketnya (1 giliran per pekan). Dicatat satu baris per kelas di Riwayat Log. Isi 0 untuk menonaktifkan fitur ini.</p>
                 </div>
 
                 <div class="space-y-1 pt-1">
@@ -2360,13 +2382,17 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
               </span>
               <span>Kalender Hari Libur Sekolah</span>
             </h2>
-            <p class="text-[11px] text-slate-400 font-semibold mt-1">Tanggal yang tercatat di sini tidak akan memunculkan notifikasi "belum absen" untuk kelas mana pun pada hari itu.</p>
+            <p class="text-[11px] text-slate-400 font-semibold mt-1">Tanggal yang tercatat di sini tidak akan memunculkan notifikasi "belum absen" untuk kelas mana pun pada hari itu. Jika liburnya lebih dari 1 hari, isi juga "Sampai Tanggal".</p>
           </div>
 
           <form id="form-hari-libur" onsubmit="submitTambahHariLibur(event)" class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
             <div class="space-y-1 flex-shrink-0">
               <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-1">Tanggal Libur</label>
-              <input type="date" id="hari-libur-tanggal" required class="px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/15 focus:border-rose-500 bg-slate-50/50 font-bold transition-all">
+              <input type="date" id="hari-libur-tanggal" required oninput="var a=document.getElementById('hari-libur-tanggal-akhir'); if(a){ a.min=this.value; if(a.value && a.value<this.value) a.value=''; }" class="px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/15 focus:border-rose-500 bg-slate-50/50 font-bold transition-all">
+            </div>
+            <div class="space-y-1 flex-shrink-0">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-1">Sampai Tanggal (Opsional)</label>
+              <input type="date" id="hari-libur-tanggal-akhir" class="px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/15 focus:border-rose-500 bg-slate-50/50 font-bold transition-all">
             </div>
             <div class="space-y-1 flex-1">
               <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-1">Keterangan (Opsional)</label>
@@ -3717,6 +3743,8 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         poinAlpa: '5',
         poinRajin: '5',
         poinTidakAbsenPulang: '0',
+        poinTidakPiket: '1',
+        piagamDiterbitkan: '',
         ambangTeladan: '130',
         ambangDuta: '105',
         ambangStandar: '80',
@@ -4837,6 +4865,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       const configPoinRajin = document.getElementById('config-poin-rajin');
       const configPoinPulang = document.getElementById('config-poin-pulang');
       const configPoinPiket = document.getElementById('config-poin-piket');
+      const configPoinTidakPiket = document.getElementById('config-poin-tidak-piket');
       const configAmbangTeladan = document.getElementById('config-ambang-teladan');
       const configAmbangDuta = document.getElementById('config-ambang-duta');
       const configAmbangStandar = document.getElementById('config-ambang-standar');
@@ -4852,6 +4881,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       if (configPoinRajin) configPoinRajin.value = (s.poinRajin !== undefined && s.poinRajin !== '') ? s.poinRajin : 5;
       if (configPoinPulang) configPoinPulang.value = (s.poinTidakAbsenPulang !== undefined && s.poinTidakAbsenPulang !== '') ? s.poinTidakAbsenPulang : 0;
       if (configPoinPiket) configPoinPiket.value = (s.poinPiketKonsisten !== undefined && s.poinPiketKonsisten !== '') ? s.poinPiketKonsisten : 5;
+      if (configPoinTidakPiket) configPoinTidakPiket.value = (s.poinTidakPiket !== undefined && s.poinTidakPiket !== '') ? s.poinTidakPiket : 1;
       if (configAmbangTeladan) configAmbangTeladan.value = (s.ambangTeladan !== undefined && s.ambangTeladan !== '') ? s.ambangTeladan : 130;
       if (configAmbangDuta) configAmbangDuta.value = (s.ambangDuta !== undefined && s.ambangDuta !== '') ? s.ambangDuta : 105;
       if (configAmbangStandar) configAmbangStandar.value = (s.ambangStandar !== undefined && s.ambangStandar !== '') ? s.ambangStandar : 80;
@@ -4932,6 +4962,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         poinRajin: document.getElementById('config-poin-rajin').value,
         poinTidakAbsenPulang: document.getElementById('config-poin-pulang').value,
         poinPiketKonsisten: document.getElementById('config-poin-piket').value,
+        poinTidakPiket: document.getElementById('config-poin-tidak-piket').value,
         ambangTeladan: ambangTeladanVal,
         ambangDuta: ambangDutaVal,
         ambangStandar: ambangStandarVal,
@@ -6413,6 +6444,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         // Check if student reached the "Teladan" badge to unlock certificate download instantly
         let unlockedCertificateBtnHtml = '';
 
+        const piagamTerbit = !!(state.pengaturanSekolah && state.pengaturanSekolah.piagamDiterbitkan && state.pengaturanSekolah.piagamDiterbitkan === state.pengaturanSekolah.semester);
         if (totalPoinSiswa >= ambangLencana.teladan) {
           currentTier = "Teladan";
           nextTier = "Batas Prestasi Karakter";
@@ -6420,8 +6452,8 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           progressPercent = 100;
           infoMessage = "Kamu berada di tingkat tertinggi 'Teladan Karakter'. Pertahankan integritas dan pengaruh baikmu! 🏆";
           
-          // Render Premium Certificate download button instantly in student workspace
-          unlockedCertificateBtnHtml = `
+          // Tombol piagam hanya tampil setelah Admin menekan "Terbitkan Piagam".
+          if (piagamTerbit) unlockedCertificateBtnHtml = `
             <div class="mt-4 p-3.5 bg-gradient-to-r from-amber-500/10 to-indigo-500/10 border border-amber-300 rounded-2xl animate-in zoom-in-95 duration-300">
               <p class="text-[10px] text-amber-700 font-extrabold uppercase tracking-widest flex items-center gap-1">
                 <i data-lucide="award" class="w-4 h-4"></i>
@@ -6537,7 +6569,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         });
 
         // Catatan otomatis dari sistem (Alpa absensi & Piket Konsisten) tidak ditampilkan di grafik sebaran.
-        const aktivitasDikecualikanGrafik = ['Alpa Tanpa Keterangan (Absensi Kelas)', 'Piket Konsisten Bulanan'];
+        const aktivitasDikecualikanGrafik = ['Alpa Tanpa Keterangan (Absensi Kelas)', 'Piket Konsisten Bulanan', 'Tidak Piket (Piket Kelas)'];
         (state.log || []).forEach(l => {
           if (aktivitasDikecualikanGrafik.indexOf(l.aktivitas) !== -1) return;
           if (l.tipe === 'Pelanggaran') {
@@ -7305,7 +7337,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       if (!state.user || !l) return false;
       if (state.user.peran === 'Admin') return true;
       if (state.user.peran === 'Siswa') return false;
-      if (l.idKategori === 'ABSEN_ALPA' || l.idKategori === 'TANPA_PULANG') return false;
+      if (l.idKategori === 'ABSEN_ALPA' || l.idKategori === 'TANPA_PULANG' || l.idKategori === 'PIKET_KONSISTEN' || l.idKategori === 'PIKET_TIDAK') return false;
       return String(l.penilai || '').indexOf(String(state.user.nama || '') + ' (') === 0;
     }
 
@@ -7891,6 +7923,7 @@ function gantiTab(tabId) {
 
   if (tabId === 'pengaturan') {
     muatDaftarHariLibur();
+    muatStatusPiagam();
   }
 
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -8763,15 +8796,33 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
         return;
       }
 
+      // Kelompokkan tanggal berurutan dengan keterangan sama menjadi 1 kartu rentang.
+      const toDate = function(t) { const p = String(t).split('-'); return new Date(Number(p[2]), Number(p[1]) - 1, Number(p[0])); };
+      const urut = res.daftar.map(function(x) { return { tanggal: x.tanggal, keterangan: x.keterangan || '', d: toDate(x.tanggal) }; })
+        .filter(function(x) { return !isNaN(x.d.getTime()); })
+        .sort(function(a, b) { return a.d - b.d; });
+      const grup = [];
+      urut.forEach(function(x) {
+        const g = grup[grup.length - 1];
+        if (g && g.keterangan.toLowerCase() === x.keterangan.toLowerCase() && (x.d - g.dAkhir) === 86400000) {
+          g.akhir = x.tanggal; g.dAkhir = x.d; g.jumlah++;
+        } else {
+          grup.push({ awal: x.tanggal, akhir: x.tanggal, dAkhir: x.d, keterangan: x.keterangan, jumlah: 1 });
+        }
+      });
+
       let html = '';
-      res.daftar.forEach(function(h) {
+      grup.forEach(function(g) {
+        const rentang = g.jumlah > 1
+          ? `${escapeHtml(g.awal)} s/d ${escapeHtml(g.akhir)}`
+          : escapeHtml(g.awal);
         html += `
           <div class="flex items-center justify-between gap-2 bg-rose-50/60 border border-rose-100 rounded-xl px-3.5 py-2.5">
             <div class="min-w-0">
-              <p class="text-xs font-extrabold text-slate-800">${escapeHtml(h.tanggal)}</p>
-              ${h.keterangan ? `<p class="text-[10px] text-slate-500 font-semibold truncate">${escapeHtml(h.keterangan)}</p>` : ''}
+              <p class="text-xs font-extrabold text-slate-800">${rentang}${g.jumlah > 1 ? ` <span class="text-[10px] font-bold text-rose-600">(${g.jumlah} hari)</span>` : ''}</p>
+              ${g.keterangan ? `<p class="text-[10px] text-slate-500 font-semibold truncate">${escapeHtml(g.keterangan)}</p>` : ''}
             </div>
-            <button onclick="hapusHariLiburItem('${escapeHtml(h.tanggal)}')" class="text-rose-500 hover:text-rose-700 flex-shrink-0 p-1.5 rounded-lg hover:bg-rose-100 transition" title="Hapus tanggal libur ini">
+            <button onclick="hapusHariLiburItem('${escapeHtml(g.awal)}', '${escapeHtml(g.akhir)}')" class="text-rose-500 hover:text-rose-700 flex-shrink-0 p-1.5 rounded-lg hover:bg-rose-100 transition" title="${g.jumlah > 1 ? 'Hapus seluruh rentang libur ini' : 'Hapus tanggal libur ini'}">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>`;
@@ -8787,6 +8838,12 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
       const inputKeterangan = document.getElementById('hari-libur-keterangan');
       const tanggal = inputTanggal.value;
       const keterangan = inputKeterangan.value.trim();
+      const inputAkhir = document.getElementById('hari-libur-tanggal-akhir');
+      const tanggalAkhir = inputAkhir ? inputAkhir.value : '';
+      if (tanggalAkhir && tanggalAkhir < tanggal) {
+        tampilkanNotif('Tanggal akhir tidak boleh sebelum tanggal awal.', 'warning');
+        return;
+      }
 
       const btn = document.getElementById('btn-tambah-hari-libur');
       const origText = btn.innerHTML;
@@ -8810,7 +8867,7 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
           btn.innerHTML = origText;
           tampilkanNotif('Gagal menambahkan hari libur: ' + err.message, 'error');
         })
-        .simpanHariLibur(state.user.token, state.user.peran, tanggal, keterangan);
+        .simpanHariLibur(state.user.token, state.user.peran, tanggal, keterangan, tanggalAkhir);
     }
 
     // ===== Daftar Acuan Poin (Pelanggaran & Prestasi) + edit langsung oleh Admin =====
@@ -8969,7 +9026,67 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
         .tambahKategoriPoin(state.user.token, state.user.peran, kode, nama, tipe, poin);
     }
 
-    function hapusHariLiburItem(tanggal) {
+    function tampilkanStatusPiagam(res) {
+      const el = document.getElementById('terbit-piagam-status');
+      const btnT = document.getElementById('btn-terbit-piagam');
+      const btnC = document.getElementById('btn-cabut-piagam');
+      if (!el) return;
+      if (!res || !res.sukses) {
+        el.textContent = (res && res.pesan) ? res.pesan : 'Gagal memuat status penerbitan.';
+        return;
+      }
+      if (state.pengaturanSekolah) state.pengaturanSekolah.piagamDiterbitkan = res.diterbitkan ? res.semesterTerbit : '';
+      const sem = escapeHtml(res.semester || '-');
+      if (res.diterbitkan) {
+        el.innerHTML = `<span class="text-emerald-700 font-extrabold">Sudah diterbitkan</span> untuk semester <b>${sem}</b>${res.waktu ? ' (' + escapeHtml(res.waktu) + ')' : ''}. ${res.jumlahLayak} siswa berlencana Teladan dapat mengunduh piagam.`;
+        if (btnT) btnT.classList.add('hidden');
+        if (btnC) { btnC.classList.remove('hidden'); btnC.classList.add('flex-1'); }
+      } else {
+        el.innerHTML = `<span class="text-slate-700 font-extrabold">Belum diterbitkan</span> untuk semester <b>${sem}</b>. Saat ini ${res.jumlahLayak} siswa memenuhi syarat Teladan, tetapi belum bisa mengunduh piagam.`;
+        if (btnT) btnT.classList.remove('hidden');
+        if (btnC) btnC.classList.add('hidden');
+      }
+    }
+
+    function muatStatusPiagam() {
+      if (!state.user || state.user.peran !== 'Admin') return;
+      google.script.run
+        .withSuccessHandler(tampilkanStatusPiagam)
+        .withFailureHandler(function(err) {
+          const el = document.getElementById('terbit-piagam-status');
+          if (el) el.textContent = 'Gagal memuat status: ' + ((err && err.message) || 'koneksi bermasalah.');
+        })
+        .terbitkanPiagam(state.user.token, state.user.peran, 'status');
+    }
+
+    function ubahPenerbitanPiagam(aksi) {
+      const pesan = aksi === 'terbit'
+        ? 'Terbitkan piagam untuk semester aktif? Siswa berlencana Teladan akan langsung bisa mengunduhnya.'
+        : 'Tutup penerbitan piagam? Siswa tidak akan bisa mengunduh piagam lagi (piagam yang sudah diunduh tetap sah).';
+      if (!confirm(pesan)) return;
+      const btn = document.getElementById(aksi === 'terbit' ? 'btn-terbit-piagam' : 'btn-cabut-piagam');
+      const asli = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<div class="animate-spin rounded-full h-3 w-3 border-2 border-current border-t-transparent"></div>'; }
+      const pulih = function() { if (btn) { btn.disabled = false; btn.innerHTML = asli; } };
+      google.script.run
+        .withSuccessHandler(function(res) {
+          pulih();
+          if (res && res.sukses) {
+            tampilkanNotif(res.pesan || 'Tersimpan.', 'success');
+            tampilkanStatusPiagam(res);
+          } else {
+            tampilkanNotif((res && res.pesan) || 'Gagal mengubah penerbitan piagam.', 'warning');
+          }
+        })
+        .withFailureHandler(function(err) {
+          pulih();
+          tampilkanNotif('Gagal mengubah penerbitan piagam: ' + ((err && err.message) || 'koneksi bermasalah.'), 'error');
+        })
+        .terbitkanPiagam(state.user.token, state.user.peran, aksi);
+      if (typeof deferLucide === 'function') deferLucide();
+    }
+
+    function hapusHariLiburItem(tanggal, tanggalAkhir) {
       google.script.run
         .withSuccessHandler(function(res) {
           if (res.sukses) {
@@ -8982,7 +9099,7 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
         .withFailureHandler(function(err) {
           tampilkanNotif('Gagal menghapus hari libur: ' + err.message, 'error');
         })
-        .hapusHariLibur(state.user.token, state.user.peran, tanggal);
+        .hapusHariLibur(state.user.token, state.user.peran, tanggal, tanggalAkhir && tanggalAkhir !== tanggal ? tanggalAkhir : '');
     }
 
     function tampilkanLoading(show) {
@@ -9129,21 +9246,24 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
 
     function bukaKlarifikasiSantun(aktivitas, tanggal, penilai) {
       const namaPenilai = penilai.split('(')[0].trim();
+      const nisSaya = String(state.user.nis || state.user.username || '');
+      const dataSayaSiswa = (state.siswa || []).find(function(x) { return String(x.nis) === nisSaya; });
+      const kelasSaya = (dataSayaSiswa && dataSayaSiswa.kelas) || state.user.kelas || '';
       const message = `Assalamualaikum Wr. Wb.
 
 Yth. Ibu/Bapak ${namaPenilai},
 
-Mohon maaf mengganggu waktu Ibu/Bapak. Saya, *${state.user.nama}* (NIS: ${state.user.username}), ingin bersilaturahmi dan memohon bimbingan terkait catatan evaluasi karakter yang tercatat pada program SAKA SMANWAY:
+Mohon maaf mengganggu waktu Ibu/Bapak. Saya, *${state.user.nama}* (NIS: ${state.user.username}${kelasSaya ? ', Kelas: ' + kelasSaya : ''}), ingin bersilaturahmi dan memohon bimbingan terkait catatan evaluasi karakter yang tercatat pada program SAKA SMANWAY:
 
 📝 Aktivitas: ${aktivitas}
-📅 Tanggal: ${tanggal}
+📅 Tanggal: ${tanggal}${kelasSaya ? '\n🏫 Kelas: ' + kelasSaya : ''}
 
 Jika diizinkan dan tidak keberatan, saya ingin berkonsultasi atau mengklarifikasi secara santun di sekolah guna memperbaiki komitmen perilaku disiplin positif saya ke depan.
 
 Terima kasih atas segala perhatian dan bimbingan yang Ibu/Bapak berikan kepada saya.
 
 _Salam hormat,_
-*${state.user.nama}*`;
+*${state.user.nama}*${kelasSaya ? ' - ' + kelasSaya : ''}`;
 
       const tempElement = document.createElement("textarea");
       tempElement.value = message;
