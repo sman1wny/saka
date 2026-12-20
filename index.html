@@ -11791,13 +11791,14 @@ function kbsPanduan(d) {
     '<div><p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wide mb-1.5">Cara kerja</p>' +
     '<p class="text-xs text-slate-600 font-semibold leading-relaxed">Setiap bulan kelas dinilai oleh guru, OSIS, atau petugas yang ditunjuk (minimal ' + k.minNilai + 'x dan maksimal ' + k.maxNilai + 'x per kelas). ' +
     'Nilai kelas adalah rata-rata dari semua penilaian bulan itu. Admin lalu menetapkan <b class="text-emerald-700">kelas terbersih</b>' + poin(k.poinJuara, '+') +
-    ' dan <b class="text-rose-600">kelas terkotor</b>' + poin(k.poinTerkotor, '-') + '. Penilai tidak bisa menilai kelasnya sendiri.</p></div>' +
+    ' dan <b class="text-rose-600">kelas terkotor</b>' + poin(k.poinTerkotor, '-') + '. Penilai tidak bisa menilai kelasnya sendiri.</p>' +
+    '<p class="text-xs text-slate-600 font-semibold leading-relaxed mt-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3"><b class="text-emerald-700">Ketentuan kelas terkotor:</b> bila nilai terendah bulan itu sudah mencapai kriteria <b>Baik</b> (di atas 80), maka dianggap bukan pelanggaran. Tidak ada kelas terkotor dan tidak ada poin siswa yang dipotong.</p></div>' +
     '<div><p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wide mb-1.5">Arti skor tiap butir (1–4)</p><div class="space-y-2">' + skala + '</div></div>' +
     '<div><p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wide mb-1.5">Yang dinilai</p>' +
     '<p class="text-xs text-slate-500 font-semibold mb-2">Skor tiap aspek adalah rata-rata skor butirnya (dikonversi ke 0–100), lalu digabung sesuai bobot menjadi nilai akhir.</p>' +
     '<div class="space-y-2">' + kriteria + '</div></div>' +
     '<div><p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wide mb-1.5">Predikat nilai akhir</p>' +
-    '<p class="text-xs text-slate-600 font-semibold">Di atas 90: Sangat Baik/Juara · di atas 80: Baik · di atas 70: Cukup · selebihnya: Pembinaan.</p></div>' +
+    '<p class="text-xs text-slate-600 font-semibold">Di atas 90: Sangat Baik/Juara · di atas 80: Baik · di atas 70: Cukup · selebihnya: Pembinaan. Kelas terkotor hanya ditetapkan bila nilai terendah belum mencapai Baik (80 ke bawah).</p></div>' +
     '</div></details>';
 }
 
@@ -11818,7 +11819,10 @@ function kbsKartuHasil(d) {
   return '<div><p class="text-xs font-bold text-slate-500 mb-2">Hasil bulan ' + kbsBulanLabel(t.bulan) + '</p>' +
     '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">' +
     kartu('Kelas terbersih', t.juara, t.nilaiJuara, 'bg-emerald-50 border-emerald-200 text-emerald-700', 'trophy', t.poinJuara, '+') +
-    kartu('Kelas terkotor', t.terkotor, t.nilaiTerkotor, 'bg-rose-50 border-rose-200 text-rose-700', 'trash-2', t.poinTerkotor, '-') +
+    (t.terkotor.length ? kartu('Kelas terkotor', t.terkotor, t.nilaiTerkotor, 'bg-rose-50 border-rose-200 text-rose-700', 'trash-2', t.poinTerkotor, '-') :
+      '<div class="rounded-2xl border p-5 bg-slate-50 border-slate-200 text-slate-600"><div class="flex items-center gap-2 text-xs font-bold"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Kelas terkotor</span></div>' +
+      '<p class="text-2xl font-black text-slate-900 mt-2 leading-tight">Tidak ada</p>' +
+      '<p class="text-xs font-semibold text-slate-500 mt-1.5">Nilai terendah ' + Number(t.nilaiTerkotor).toFixed(2) + ' sudah Baik, bukan pelanggaran · tidak ada poin dipotong</p></div>') +
     '</div></div>';
 }
 
@@ -12006,7 +12010,7 @@ function kbsPanelAdmin(d) {
       d.konfig.minNilai + 'x: ' + kbsEsc(a.kekurangan.join(', ')) + '.</p>';
   } else if (a.preview.juara.length) {
     aksi = '<div class="flex items-center justify-between gap-3 flex-wrap bg-slate-50 border border-slate-200 rounded-xl p-3">' +
-      '<p class="text-xs font-bold text-slate-600">Calon juara: ' + kbsEsc(a.preview.juara.join(' & ')) + ' · terkotor: ' + kbsEsc(a.preview.terkotor.join(' & ')) + '</p>' +
+      '<p class="text-xs font-bold text-slate-600">Calon juara: ' + kbsEsc(a.preview.juara.join(' & ')) + ' · terkotor: ' + (a.preview.terkotor.length ? kbsEsc(a.preview.terkotor.join(' & ')) : 'tidak ada (nilai terendah sudah Baik)') + '</p>' +
       '<button type="button" onclick="kbsTetapkan()" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg">Tetapkan dan umumkan</button></div>';
   } else {
     aksi = '<p class="text-xs font-semibold text-slate-400">Belum ada penilaian pada bulan ini.</p>';
@@ -12086,7 +12090,7 @@ function kbsTetapkan() {
   const d = KBS.data;
   const p = d.admin.preview;
   const pesan = 'Tetapkan hasil ' + kbsBulanLabel(d.bulan) + '?\n\nTerbersih: ' + p.juara.join(' & ') + ' (+' + d.konfig.poinJuara + ' poin tiap siswa)\n' +
-    'Terkotor: ' + p.terkotor.join(' & ') + ' (-' + d.konfig.poinTerkotor + ' poin tiap siswa)\n\nPoin langsung masuk ke seluruh siswa aktif di kelas tersebut. Bisa dibatalkan lewat tombol Batalkan penetapan.';
+    (p.terkotor.length ? 'Terkotor: ' + p.terkotor.join(' & ') + ' (-' + d.konfig.poinTerkotor + ' poin tiap siswa)' : 'Terkotor: tidak ada (nilai terendah sudah Baik, tidak ada poin dipotong)') + '\n\nPoin langsung masuk ke seluruh siswa aktif di kelas tersebut. Bisa dibatalkan lewat tombol Batalkan penetapan.';
   if (!confirm(pesan)) return;
   google.script.run
     .withSuccessHandler(function(res) { tampilkanNotif(res.pesan, 'success'); muatKebersihan(); })
@@ -12118,7 +12122,7 @@ function kbsRiwayat(d) {
     const peringkat = (t.peringkat && t.peringkat.length) ? '<details class="mt-1"><summary class="text-[11px] font-bold text-slate-400 cursor-pointer">Peringkat lengkap</summary><p class="text-[11px] font-semibold text-slate-500 mt-1">' +
       t.peringkat.map(function(r, i) { return (i + 1) + '. ' + kbsEsc(r.kelas) + ' (' + Number(r.nilai).toFixed(2) + ')'; }).join(' · ') + '</p></details>' : '';
     return '<div class="py-3 border-t border-slate-100 first:border-t-0"><p class="text-xs font-extrabold text-slate-700">' + kbsBulanLabel(t.bulan) + '</p>' +
-      '<p class="text-xs font-semibold text-slate-600 mt-0.5">Terbersih: <span class="text-emerald-700 font-bold">' + kbsEsc(t.juara.join(' & ')) + '</span> · Terkotor: <span class="text-rose-600 font-bold">' + kbsEsc(t.terkotor.join(' & ')) + '</span></p>' + peringkat + '</div>';
+      '<p class="text-xs font-semibold text-slate-600 mt-0.5">Terbersih: <span class="text-emerald-700 font-bold">' + kbsEsc(t.juara.join(' & ')) + '</span> · Terkotor: ' + (t.terkotor.length ? '<span class="text-rose-600 font-bold">' + kbsEsc(t.terkotor.join(' & ')) + '</span>' : '<span class="text-slate-400 font-bold">tidak ada</span>') + '</p>' + peringkat + '</div>';
   }).join('');
   return '<div class="bg-white rounded-2xl border border-slate-200/70 p-5 shadow-sm"><h3 class="font-extrabold text-slate-900 text-sm mb-1">Hasil bulan-bulan sebelumnya</h3>' + baris + '</div>';
 }
