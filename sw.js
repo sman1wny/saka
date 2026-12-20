@@ -1,7 +1,7 @@
 // Service worker SAKA SMANWAY: cukup agar aplikasi bisa dipasang & halaman utama cepat dibuka.
 // Data (Apps Script) TIDAK pernah di-cache di sini: hanya permintaan satu-alamat (same-origin).
-const VERSI = 'saka-v5';
-const INTI = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const VERSI = 'saka-v6';
+const INTI = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon-48.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSI).then(c => c.addAll(INTI)).then(() => self.skipWaiting()));
