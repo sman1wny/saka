@@ -4141,6 +4141,12 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           safeAddClass('btn-m-input-poin', 'hidden');
           safeAddClass('btn-tab-pengaturan', 'hidden');
           safeAddClass('btn-m-pengaturan', 'hidden');
+          // Elemen khusus Admin: sembunyikan dan buang tautan spreadsheet yang mungkin tersisa dari sesi Admin sebelumnya
+          safeAddClass('admin-semester-box', 'hidden');
+          safeAddClass('admin-info-sekolah-box', 'hidden');
+          safeAddClass('admin-sheet-btn', 'hidden');
+          const tautanDb = document.getElementById('admin-sheet-btn');
+          if (tautanDb) tautanDb.setAttribute('href', '#');
           safeRemoveClass('btn-ubah-pin-header', 'hidden');
           
           safeSetText('tab-siswa-text', "Profil");
@@ -4240,9 +4246,9 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
     function tombolLogOut() {
       localStorage.removeItem('sakasmanway_user');
       state.user = null;
-      document.getElementById('form-login').reset();
-      document.getElementById('login-container').style.display = 'flex';
-      document.getElementById('main-app').style.display = 'none';
+      // Muat ulang halaman agar seluruh tampilan & data sesi sebelumnya (menu Admin, tautan Database,
+      // daftar siswa di memori) benar-benar bersih sebelum akun lain masuk.
+      location.reload();
     }
 
     // =====================================================================
