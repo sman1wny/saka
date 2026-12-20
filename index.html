@@ -2078,6 +2078,24 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
               </div>
             </div>
 
+            <!-- Filter tambahan: Kelas & Siswa (menyaring data yang sudah ditarik) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+              <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Kelas</label>
+                <select id="filter-kelas-laporan" onchange="terapkanFilterLaporan()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                  <option value="">Semua Kelas</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Siswa (nama atau NIS)</label>
+                <input type="text" id="filter-siswa-laporan" oninput="terapkanFilterLaporan()" placeholder="Ketik nama atau NIS siswa..." autocomplete="off" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              </div>
+              <div class="flex items-end">
+                <button type="button" onclick="resetFilterLaporan()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-2 px-3 rounded-lg transition-colors">Reset Filter</button>
+              </div>
+            </div>
+            <p id="info-filter-laporan" class="hidden text-xs font-semibold text-indigo-600 -mt-3 mb-4"></p>
+
             <!-- Tabel Hasil Pencarian -->
             <div class="overflow-x-auto rounded-xl border border-slate-200/50 hidden md:block w-full">
               <table class="w-full text-left border-collapse">
@@ -8181,6 +8199,7 @@ function gantiTab(tabId) {
 
   if (tabId === 'laporan') {
     muatDaftarArsip();
+    if (typeof isiPilihanKelasLaporan === 'function') isiPilihanKelasLaporan();
   }
   
   if (tabId === 'panduan') {
@@ -9847,7 +9866,8 @@ _Salam hormat,_
 // =========================================================================
 
 // Variabel penampung data agar bisa diakses oleh tombol unduh
-let dataLaporanGlobal = []; 
+let dataLaporanGlobal = [];   // data yang SEDANG ditampilkan & diekspor (sudah tersaring)
+let dataLaporanSemua = [];    // seluruh hasil tarikan sebelum disaring kelas/siswa
 let laporanState = { currentPage: 1, itemsPerPage: 15 };
 
 function prosesTarikLaporan() {
@@ -9893,11 +9913,15 @@ function suksesTarikLaporan(response) {
     return;
   }
 
-  dataLaporanGlobal = response.data; // Simpan hasil pencarian ke memori
+  dataLaporanSemua = response.data || []; // Simpan hasil tarikan utuh ke memori
+  isiPilihanKelasLaporan();
+  dataLaporanGlobal = saringDataLaporan(dataLaporanSemua);
+  tampilkanInfoFilterLaporan();
   laporanState.currentPage = 1;
 
   if (dataLaporanGlobal.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500">Tidak ada data yang ditemukan pada rentang waktu tersebut.</td></tr>`;
+    const adaFilter = !!((document.getElementById('filter-kelas-laporan') || {}).value || ((document.getElementById('filter-siswa-laporan') || {}).value || '').trim());
+    tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500">${adaFilter ? 'Tidak ada data yang cocok dengan filter kelas/siswa tersebut.' : 'Tidak ada data yang ditemukan pada rentang waktu tersebut.'}</td></tr>`;
     wrapperEkspor.classList.add('hidden');
     const paginationBox = document.getElementById('laporan-pagination-container');
     if (paginationBox) { paginationBox.classList.add('hidden'); paginationBox.classList.remove('flex'); }
@@ -9908,6 +9932,71 @@ function suksesTarikLaporan(response) {
   wrapperEkspor.classList.remove('hidden');
 
   renderTabelLaporan();
+}
+
+// ---- Filter Kelas & Siswa pada Laporan (menyaring data yang sudah ditarik) ----
+function kelasDariNisLaporan(n) {
+  const sw = (state.siswa || []).find(function(x) { return x.nis === n; });
+  return (sw && sw.kelas) || (state.kelasAnggota || {})[n] || '';
+}
+
+function isiPilihanKelasLaporan() {
+  const sel = document.getElementById('filter-kelas-laporan');
+  if (!sel) return;
+  const dipilih = sel.value;
+  const daftar = [...new Set((state.siswa || []).map(function(x) { return x ? x.kelas : ''; }))]
+    .filter(Boolean)
+    .sort(function(a, c) { return a.localeCompare(c, undefined, { numeric: true, sensitivity: 'base' }); });
+  let opt = '<option value="">Semua Kelas</option>';
+  daftar.forEach(function(k) { opt += `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`; });
+  sel.innerHTML = opt;
+  if (dipilih && daftar.indexOf(dipilih) !== -1) sel.value = dipilih;
+}
+
+function saringDataLaporan(data) {
+  const kelas = ((document.getElementById('filter-kelas-laporan') || {}).value || '').trim();
+  const cari = ((document.getElementById('filter-siswa-laporan') || {}).value || '').trim().toLowerCase();
+  if (!kelas && !cari) return data.slice();
+  return data.filter(function(row) {
+    // Satu log bisa berisi beberapa siswa (kelompok): cocok bila SALAH SATU anggota cocok.
+    const nisList = String(row.nis || '').split(',').map(function(x) { return x.trim(); }).filter(Boolean);
+    const namaList = String(row.nama || '').split(',').map(function(x) { return x.trim(); });
+    return nisList.some(function(n, i) {
+      if (kelas && kelasDariNisLaporan(n) !== kelas) return false;
+      if (cari) {
+        const sw = (state.siswa || []).find(function(x) { return x.nis === n; });
+        const nama = String((sw && sw.nama) || namaList[i] || '').toLowerCase();
+        if (nama.indexOf(cari) === -1 && n.toLowerCase().indexOf(cari) === -1) return false;
+      }
+      return true;
+    });
+  });
+}
+
+function tampilkanInfoFilterLaporan() {
+  const info = document.getElementById('info-filter-laporan');
+  if (!info) return;
+  const kelas = ((document.getElementById('filter-kelas-laporan') || {}).value || '').trim();
+  const cari = ((document.getElementById('filter-siswa-laporan') || {}).value || '').trim();
+  if (!dataLaporanSemua.length || (!kelas && !cari)) { info.classList.add('hidden'); info.textContent = ''; return; }
+  info.textContent = 'Menampilkan ' + dataLaporanGlobal.length + ' dari ' + dataLaporanSemua.length + ' data'
+    + (kelas ? ' • Kelas ' + kelas : '') + (cari ? ' • Siswa "' + cari + '"' : '');
+  info.classList.remove('hidden');
+}
+
+// Dipanggil saat kelas diganti / nama diketik: saring ulang tanpa menarik data lagi dari server.
+function terapkanFilterLaporan() {
+  if (!dataLaporanSemua.length) return; // belum ada data ditarik
+  suksesTarikLaporan({ sukses: true, data: dataLaporanSemua });
+}
+
+function resetFilterLaporan() {
+  const k = document.getElementById('filter-kelas-laporan');
+  const q = document.getElementById('filter-siswa-laporan');
+  if (k) k.value = '';
+  if (q) q.value = '';
+  terapkanFilterLaporan();
+  tampilkanInfoFilterLaporan();
 }
 
 function renderTabelLaporan() {
@@ -10107,7 +10196,10 @@ function eksporLaporan(format) {
 
   const tglAwal = document.getElementById('filter-tgl-awal').value;
   const tglAkhir = document.getElementById('filter-tgl-akhir').value;
-  const namaFile = `Laporan_SAKA_${tglAwal}_sd_${tglAkhir}`;
+  const fKelas = ((document.getElementById('filter-kelas-laporan') || {}).value || '').trim();
+  const fSiswa = ((document.getElementById('filter-siswa-laporan') || {}).value || '').trim();
+  const akhiranFilter = (fKelas ? '_' + fKelas : '') + (fSiswa ? '_' + fSiswa : '');
+  const namaFile = (`Laporan_SAKA_${tglAwal}_sd_${tglAkhir}` + akhiranFilter).replace(/[\\/:*?"<>|\s]+/g, '_');
   const judul = 'Laporan Historis Data SAKA SMANWAY';
   // Tahun Ajaran & Semester diambil dari pengaturan sekolah yang sedang aktif
   // (bukan filter tanggal), lalu disisipkan ke subjudul laporan.
@@ -10115,7 +10207,8 @@ function eksporLaporan(format) {
   const taSemesterText = (sPengaturan.tahunAjaranAktif || sPengaturan.semesterAktif)
     ? ` — TA ${sPengaturan.tahunAjaranAktif || '-'} Semester ${sPengaturan.semesterAktif || '-'}`
     : '';
-  const subjudul = `Periode: ${tglAwal} s/d ${tglAkhir}${taSemesterText}`;
+  const subjudul = `Periode: ${tglAwal} s/d ${tglAkhir}${taSemesterText}`
+    + (fKelas ? ` — Kelas: ${fKelas}` : '') + (fSiswa ? ` — Siswa: ${fSiswa}` : '');
   const kolom = ['Tanggal', 'NIS', 'Nama Siswa (Kelas)', 'Aktivitas', 'Tipe', 'Poin', 'Penilai', 'Catatan', 'Link Bukti'];
   const baris = dataLaporanGlobal.map(function(row) {
     return [
@@ -10307,10 +10400,22 @@ function eksporTabelKeExcel(namaSheet, kolom, baris, namaFile, opsi) {
       const url = row[kolomLink.index];
       if (url && url !== '-') {
         const addr = XLSX.utils.encode_cell({ r: rIdx + 1, c: kolomLink.index });
-        ws[addr] = { t: 's', v: kolomLink.label, l: { Target: url } };
+        // Pastikan URL lengkap (berawalan http/https) agar dikenali sebagai tautan.
+        let target = String(url).trim();
+        if (!/^https?:\/\//i.test(target)) target = 'https://' + target.replace(/^\/+/, '');
+        const sel = { t: 's', v: kolomLink.label, l: { Target: target, Tooltip: 'Buka bukti' } };
+        // Rumus HYPERLINK dipakai juga supaya tautan tetap bisa diklik di Excel (HP/web),
+        // Google Sheets, WPS, dan LibreOffice. Batas literal teks di rumus Excel = 255 karakter.
+        if (target.length <= 250 && target.indexOf('"') === -1) {
+          sel.f = 'HYPERLINK("' + target + '","' + String(kolomLink.label).replace(/"/g, '""') + '")';
+        }
+        ws[addr] = sel;
       }
     });
   }
+
+  // Tombol filter (panah dropdown) pada baris header, mencakup seluruh kolom & baris data.
+  if (ws['!ref']) ws['!autofilter'] = { ref: ws['!ref'] };
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, (namaSheet || 'Data').substring(0, 31));
