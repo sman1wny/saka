@@ -5763,6 +5763,24 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         .dapatkanDetailSiswa(student.nis, state.user.token, state.user.peran);
     }
 
+    // ===== KLIK HEADER = REFRESH HALAMAN =====
+    (function() {
+      var hdr = document.getElementById('hdr-halaman');
+      if (hdr) { hdr.style.cursor = 'pointer'; hdr.title = 'Ketuk untuk memuat ulang halaman'; }
+      document.addEventListener('click', function(e) {
+        var h = e.target.closest && e.target.closest('#hdr-halaman');
+        if (!h) return;
+        // Jangan refresh saat yang diketuk adalah kontrol di dalam header (pilih peran, lonceng, tombol/tautan)
+        if (e.target.closest('select, option, button, a, input, textarea, label, #role-switcher-container, #lonceng-wadah')) return;
+        // Jangan refresh saat unduhan piagam massal sedang berjalan
+        if (typeof sedangUnduhPiagamMassal !== 'undefined' && sedangUnduhPiagamMassal) {
+          tampilkanNotif('Tunggu proses unduh piagam selesai dulu.', 'warning');
+          return;
+        }
+        location.reload();
+      });
+    })();
+
     // ===== UNDUH SEMUA PIAGAM TELADAN (khusus Admin) =====
     let sedangUnduhPiagamMassal = false;
 
