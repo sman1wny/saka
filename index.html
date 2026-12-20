@@ -748,6 +748,52 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
             <p id="teladan-scroll-hint" class="hidden text-center text-[10px] font-bold text-amber-700/80">↓ Gulir ke bawah untuk melihat semua siswa</p>
           </div>
 
+          <!-- Ringkasan jumlah siswa per lencana: Duta, Standar, Kritis (tampil untuk semua peran) -->
+          <div id="lencana-ringkasan-card" class="hidden bg-white p-5 md:p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4 w-full">
+            <div>
+              <h2 class="font-extrabold text-slate-900 text-sm md:text-base flex items-center space-x-2">
+                <span class="bg-indigo-100 text-indigo-700 p-1.5 rounded-lg"><i data-lucide="award" class="w-4 h-4"></i></span>
+                <span>Sebaran Lencana Siswa</span>
+              </h2>
+              <p class="text-[11px] text-slate-400 font-semibold mt-1">Jumlah siswa aktif pada setiap tingkatan lencana SAKA saat ini.</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
+              <div class="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-3 text-center">
+                <p class="text-[11px] font-black text-amber-800">🏆 TELADAN</p>
+                <p id="lencana-jumlah-teladan" class="text-2xl md:text-3xl font-extrabold text-amber-700 mt-1 leading-none">0</p>
+                <p class="text-[10px] font-semibold text-slate-400 mt-1">siswa</p>
+                <p id="lencana-rentang-teladan" class="text-[9px] font-bold text-amber-700/70 mt-1"></p>
+              </div>
+              <div class="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-3 text-center">
+                <p class="text-[11px] font-black text-emerald-800">⭐ DUTA</p>
+                <p id="lencana-jumlah-duta" class="text-2xl md:text-3xl font-extrabold text-emerald-700 mt-1 leading-none">0</p>
+                <p class="text-[10px] font-semibold text-slate-400 mt-1">siswa</p>
+                <p id="lencana-rentang-duta" class="text-[9px] font-bold text-emerald-700/70 mt-1"></p>
+              </div>
+              <div class="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-3 text-center">
+                <p class="text-[11px] font-black text-sky-800">🛡️ STANDAR</p>
+                <p id="lencana-jumlah-standar" class="text-2xl md:text-3xl font-extrabold text-sky-700 mt-1 leading-none">0</p>
+                <p class="text-[10px] font-semibold text-slate-400 mt-1">siswa</p>
+                <p id="lencana-rentang-standar" class="text-[9px] font-bold text-sky-700/70 mt-1"></p>
+              </div>
+              <div class="rounded-xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-3 text-center">
+                <p class="text-[11px] font-black text-rose-800">⚠️ KRITIS</p>
+                <p id="lencana-jumlah-kritis" class="text-2xl md:text-3xl font-extrabold text-rose-700 mt-1 leading-none">0</p>
+                <p class="text-[10px] font-semibold text-slate-400 mt-1">siswa</p>
+                <p id="lencana-rentang-kritis" class="text-[9px] font-bold text-rose-700/70 mt-1"></p>
+              </div>
+            </div>
+            <div id="lencana-kesimpulan" class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 md:p-4 space-y-2.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">Kesimpulan Profil Karakter</span>
+                <span id="lencana-profil-label" class="px-2 py-0.5 rounded-full text-[10px] font-black border"></span>
+              </div>
+              <div id="lencana-bar" class="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200"></div>
+              <p id="lencana-kesimpulan-teks" class="text-xs leading-relaxed font-semibold text-slate-600"></p>
+              <p class="text-[10px] text-slate-400 font-medium">Kesimpulan dibuat otomatis dari sebaran lencana seluruh siswa aktif (berdasarkan poin), bukan penilaian terhadap siswa tertentu.</p>
+            </div>
+          </div>
+
           <!-- CHART VISUALIZATION -->
           <div id="chart-container"
             class="hidden bg-white p-5 md:p-6 rounded-2xl border border-slate-100 shadow-sm space-y-6 w-full animate-in fade-in duration-200">
@@ -4577,6 +4623,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
             state.currentPageLog = 1;
             state.kelasConfig = data.kelasConfig || [];
             state.siswaTeladan = data.siswaTeladan || [];
+            state.ringkasanLencana = data.ringkasanLencana || null;
             state.prestasiSemester = data.prestasiSemester || [];
             state.spreadsheetUrl = data.spreadsheetUrl || '';
             
@@ -6536,6 +6583,93 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       document.getElementById('input-file-pdf').value = "";
       document.getElementById('status-foto-preview').classList.add('hidden');
     }
+    // Hitung lokal HANYA untuk Admin (yang menerima data seluruh siswa) bila backend belum mengirim ringkasan.
+    function hitungRingkasanLencanaLokal() {
+      const a = getAmbangLencana();
+      const r = { teladan: 0, duta: 0, standar: 0, kritis: 0 };
+      (state.siswaAktif || []).forEach(function(s) {
+        const t = Number(s && s.total);
+        if (isNaN(t)) return;
+        if (t >= a.teladan) r.teladan++;
+        else if (t >= a.duta) r.duta++;
+        else if (t >= a.standar) r.standar++;
+        else r.kritis++;
+      });
+      return r;
+    }
+
+    // Menyusun profil & kesimpulan karakter siswa dari sebaran jumlah lencana (aturan sederhana, transparan).
+    function susunProfilKarakter(r) {
+      const t = r.teladan || 0, d = r.duta || 0, st = r.standar || 0, k = r.kritis || 0;
+      const total = t + d + st + k;
+      if (total <= 0) return null;
+      const pc = function(n) { return Math.round(n * 100 / total); };
+      const pT = pc(t), pD = pc(d), pS = pc(st), pK = pc(k), pTD = pc(t + d);
+      const sebaran = 'Dari ' + total + ' siswa aktif, ' + t + ' siswa (' + pT + '%) berlencana Teladan, '
+        + d + ' (' + pD + '%) Duta, ' + st + ' (' + pS + '%) Standar, dan ' + k + ' (' + pK + '%) Kritis. ';
+      const catatKritis = k > 0 ? ' Tetap perhatikan ' + k + ' siswa Kritis (' + pK + '%).' : '';
+      let label, warna, teks;
+      if (pK >= 25) {
+        label = 'Perlu Perhatian Serius'; warna = 'bg-rose-50 text-rose-700 border-rose-200';
+        teks = 'Proporsi siswa Kritis tergolong tinggi, sehingga profil karakter secara umum belum stabil. Perlu pembinaan intensif, pendampingan wali kelas dan BK, serta penguatan kebiasaan positif seperti kehadiran dan ketertiban.';
+      } else if (pK >= 10) {
+        label = 'Perlu Pendampingan'; warna = 'bg-amber-50 text-amber-700 border-amber-200';
+        teks = 'Mayoritas siswa tidak berada di zona Kritis, namun ' + k + ' siswa Kritis perlu pendampingan khusus agar tidak tertinggal. Perkuat komunikasi dengan wali kelas dan orang tua.';
+      } else if (pTD >= 50) {
+        label = 'Sangat Baik'; warna = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        teks = 'Separuh atau lebih siswa berada di tingkat Teladan dan Duta, menandakan budaya karakter yang kuat. Pertahankan lewat apresiasi rutin dan jadikan siswa Teladan/Duta sebagai teladan bagi teman sebaya.' + catatKritis;
+      } else if (pTD >= 25) {
+        label = 'Baik'; warna = 'bg-sky-50 text-sky-700 border-sky-200';
+        teks = 'Sebagian siswa telah menunjukkan karakter unggul (Teladan dan Duta ' + pTD + '%), sementara sisanya banyak berada di tingkat Standar. Dorong siswa Standar naik tingkat lewat penghargaan dan target poin yang jelas.' + catatKritis;
+      } else {
+        label = 'Cukup / Stabil'; warna = 'bg-slate-100 text-slate-700 border-slate-200';
+        teks = 'Profil didominasi tingkat Standar dengan sedikit siswa unggul (' + pTD + '%). Karakter siswa cenderung stabil namun belum menonjol; perlu program yang memicu prestasi karakter dan apresiasi yang lebih sering.' + catatKritis;
+      }
+      return { label: label, warna: warna, teks: sebaran + teks,
+        bar: [
+          { n: t, kelas: 'bg-amber-400', nama: 'Teladan' }, { n: d, kelas: 'bg-emerald-500', nama: 'Duta' },
+          { n: st, kelas: 'bg-sky-500', nama: 'Standar' }, { n: k, kelas: 'bg-rose-500', nama: 'Kritis' }
+        ], total: total };
+    }
+
+    function renderKesimpulanLencana(r) {
+      const box = document.getElementById('lencana-kesimpulan');
+      if (!box) return;
+      const profil = susunProfilKarakter(r);
+      if (!profil) { box.classList.add('hidden'); return; }
+      const lab = document.getElementById('lencana-profil-label');
+      if (lab) { lab.textContent = profil.label; lab.className = 'px-2 py-0.5 rounded-full text-[10px] font-black border ' + profil.warna; }
+      const txt = document.getElementById('lencana-kesimpulan-teks');
+      if (txt) txt.textContent = profil.teks;
+      const bar = document.getElementById('lencana-bar');
+      if (bar) {
+        bar.innerHTML = profil.bar.filter(function(b) { return b.n > 0; }).map(function(b) {
+          return '<span class="' + b.kelas + ' h-full" style="width:' + (b.n * 100 / profil.total) + '%" title="' + b.nama + ': ' + b.n + ' siswa"></span>';
+        }).join('');
+      }
+      box.classList.remove('hidden');
+    }
+
+    function renderRingkasanLencana() {
+      const kartu = document.getElementById('lencana-ringkasan-card');
+      if (!kartu) return;
+      let r = state.ringkasanLencana;
+      if (!r && state.user && state.user.peran === 'Admin') r = hitungRingkasanLencanaLokal();
+      if (!r) { kartu.classList.add('hidden'); return; }
+      const a = getAmbangLencana();
+      const set = function(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('lencana-jumlah-teladan', r.teladan || 0);
+      set('lencana-jumlah-duta', r.duta || 0);
+      set('lencana-jumlah-standar', r.standar || 0);
+      set('lencana-jumlah-kritis', r.kritis || 0);
+      set('lencana-rentang-teladan', '≥ ' + a.teladan + ' poin');
+      set('lencana-rentang-duta', a.duta + ' – ' + (a.teladan - 1) + ' poin');
+      set('lencana-rentang-standar', a.standar + ' – ' + (a.duta - 1) + ' poin');
+      set('lencana-rentang-kritis', '< ' + a.standar + ' poin');
+      renderKesimpulanLencana(r);
+      kartu.classList.remove('hidden');
+    }
+
     function renderSiswaTeladan() {
       const listEl = document.getElementById('teladan-dashboard-list');
       const badgeEl = document.getElementById('teladan-count-badge');
@@ -6704,6 +6838,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
     function renderAplikasi() {
       if (!state.user) return;
       try { renderSiswaTeladan(); } catch (e) { console.error(e); }
+      try { renderRingkasanLencana(); } catch (e) { console.error(e); }
       
       const isSiswa = state.user.peran === "Siswa";
       const isAdmin = state.user.peran === "Admin";
