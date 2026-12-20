@@ -737,6 +737,12 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
               </div>
               <span id="teladan-count-badge" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 whitespace-nowrap">0 siswa</span>
             </div>
+            <div id="teladan-unduh-massal-wrap" class="hidden space-y-2">
+              <button type="button" onclick="unduhSemuaPiagamTeladan()" class="btn-piagam-massal w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl transition active:scale-95 text-xs shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-wait">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Unduh Semua Piagam Teladan (PDF)</span>
+              </button>
+              <p class="progres-piagam-massal hidden text-[11px] font-bold text-emerald-700 leading-relaxed"></p>
+            </div>
             <div id="teladan-dashboard-list" style="max-height:320px;overflow-y:auto;overflow-x:hidden;min-height:0" class="scroll-teladan grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-min content-start gap-2.5 max-h-[320px] pr-1.5 w-full"></div>
             <p id="teladan-scroll-hint" class="hidden text-center text-[10px] font-bold text-amber-700/80">↓ Gulir ke bawah untuk melihat semua siswa</p>
           </div>
@@ -2258,6 +2264,12 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
                   <button type="button" id="btn-cabut-piagam" onclick="ubahPenerbitanPiagam('cabut')" class="hidden bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold px-3.5 py-2.5 rounded-xl transition active:scale-95 text-xs">
                     Tutup
                   </button>
+                </div>
+                <div class="pt-2.5 border-t border-amber-200/70 space-y-2">
+                  <button type="button" onclick="unduhSemuaPiagamTeladan()" class="btn-piagam-massal w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl transition active:scale-95 text-xs shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-wait">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Unduh Semua Piagam Teladan (PDF)</span>
+                  </button>
+                  <p class="progres-piagam-massal hidden text-[11px] font-bold text-emerald-700 leading-relaxed"></p>
                 </div>
                 <p class="text-[10px] text-slate-400 leading-relaxed">Hanya siswa berlencana Teladan yang bisa mengunduh. Penerbitan berlaku untuk semester aktif dan otomatis tertutup saat semester diganti.</p>
               </div>
@@ -5751,6 +5763,118 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         .dapatkanDetailSiswa(student.nis, state.user.token, state.user.peran);
     }
 
+    // ===== UNDUH SEMUA PIAGAM TELADAN (khusus Admin) =====
+    let sedangUnduhPiagamMassal = false;
+
+    function aturStatusPiagamMassal(teks) {
+      document.querySelectorAll('.progres-piagam-massal').forEach(function(el) {
+        el.textContent = teks || '';
+        el.classList.toggle('hidden', !teks);
+      });
+      document.querySelectorAll('.btn-piagam-massal').forEach(function(b) { b.disabled = !!teks; });
+    }
+
+    function namaAmanBerkas(teks) {
+      return String(teks == null ? '' : teks).replace(/[\\\/:*?"<>|]+/g, ' ').trim().replace(/\s+/g, '_') || 'tanpa_nama';
+    }
+
+    // Merender satu piagam menjadi gambar halaman (JPEG) memakai mesin render piagam yang sama dengan unduhan siswa.
+    function renderSatuPiagamMassal(item, s) {
+      return new Promise(function(ok, gagal) {
+        let usai = false;
+        const batas = setTimeout(function() {
+          if (!usai) { usai = true; gagal(new Error('waktu render habis')); }
+        }, 90000);
+        try {
+          document.getElementById('piagam-nomor-seri').textContent = 'NOMOR SERI: ' + item.nomorSeri;
+          lanjutkanRenderPiagam({ nama: item.nama, nis: item.nis, kelas: item.kelas }, item.nisn, s, item.kode, {
+            selesai: function(err, gambar) {
+              if (usai) return;
+              usai = true; clearTimeout(batas);
+              if (err || !gambar) gagal(err || new Error('gambar kosong')); else ok(gambar);
+            }
+          });
+        } catch (e) {
+          if (!usai) { usai = true; clearTimeout(batas); gagal(e); }
+        }
+      });
+    }
+
+    async function prosesUnduhPiagamMassal(res, s) {
+      const daftar = res.daftar || [];
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const sPiagam = Object.assign({}, s, { semester: res.semester || s.semester, titimangsa: res.titimangsa || s.titimangsa });
+      const gagal = [];
+      let berhasil = 0;
+
+      for (let i = 0; i < daftar.length; i++) {
+        const item = daftar[i];
+        aturStatusPiagamMassal('Membuat piagam ' + (i + 1) + ' dari ' + daftar.length + ': ' + item.nama + ' (jangan tutup halaman ini)');
+        try {
+          const gambar = await renderSatuPiagamMassal(item, sPiagam);
+          if (berhasil > 0) pdf.addPage('a4', 'landscape');
+          pdf.addImage(gambar, 'JPEG', 0, 0, 297, 210);
+          berhasil++;
+        } catch (e) {
+          console.error('Piagam gagal dibuat untuk ' + item.nama + ':', e);
+          gagal.push(item.nama);
+        }
+        await new Promise(function(r) { setTimeout(r, 40); }); // beri napas agar halaman tetap responsif
+      }
+      if (!berhasil) throw new Error('Tidak ada piagam yang berhasil dibuat.');
+
+      aturStatusPiagamMassal('Menyimpan berkas PDF...');
+      await new Promise(function(r) { setTimeout(r, 50); });
+      pdf.save('Piagam_Teladan_SAKA_' + namaAmanBerkas(sPiagam.semester || 'Semester') + '.pdf');
+      return { berhasil: berhasil, gagal: gagal };
+    }
+
+    function unduhSemuaPiagamTeladan() {
+      if (sedangUnduhPiagamMassal) return;
+      if (!state.user || state.user.peran !== 'Admin') {
+        tampilkanNotif('Fitur ini khusus untuk Admin.', 'warning');
+        return;
+      }
+      if (!confirm('Unduh semua piagam siswa berlencana Teladan dalam satu berkas PDF (satu halaman per siswa)?\n\nProses bisa memakan beberapa menit tergantung jumlah siswa. Jangan tutup atau pindah dari halaman ini sampai selesai.')) return;
+
+      const s = state.pengaturanSekolah || {};
+      const tgl = parseTitimangsaDate(s.titimangsa);
+      sedangUnduhPiagamMassal = true;
+      aturStatusPiagamMassal('Menyiapkan data piagam...');
+      const selesai = function() { sedangUnduhPiagamMassal = false; aturStatusPiagamMassal(''); };
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.sukses) {
+            selesai();
+            tampilkanNotif((res && res.pesan) || 'Gagal menyiapkan piagam.', 'warning');
+            return;
+          }
+          if (!res.daftar || !res.daftar.length) {
+            selesai();
+            tampilkanNotif('Belum ada siswa aktif yang memenuhi syarat Lencana Teladan.', 'warning');
+            return;
+          }
+          prosesUnduhPiagamMassal(res, s).then(function(hasil) {
+            selesai();
+            let pesan = hasil.berhasil + ' piagam Teladan berhasil diunduh dalam satu berkas PDF.';
+            const lewat = (res.dilewati || []).map(function(d) { return d.nama + ' (' + d.alasan + ')'; });
+            if (hasil.gagal.length) lewat.push.apply(lewat, hasil.gagal.map(function(n) { return n + ' (gagal dirender)'; }));
+            if (lewat.length) pesan += ' Tidak termasuk: ' + lewat.join(', ') + '.';
+            tampilkanNotif(pesan, lewat.length ? 'warning' : 'success');
+          }).catch(function(err) {
+            selesai();
+            tampilkanNotif('Gagal membuat PDF piagam: ' + ((err && err.message) || 'terjadi kesalahan.'), 'error');
+          });
+        })
+        .withFailureHandler(function(err) {
+          selesai();
+          tampilkanNotif('Gagal terhubung ke server: ' + ((err && err.message) || 'koneksi bermasalah.'), 'error');
+        })
+        .siapkanPiagamMassal(state.user.token, state.user.peran, tgl.monthRoman + '/' + tgl.year);
+    }
+
     // ===== QR VERIFIKASI KEASLIAN PIAGAM =====
     function urlVerifikasiPiagam(kode) {
       let dasar = (typeof URL_VERIFIKASI_PIAGAM === 'string' && URL_VERIFIKASI_PIAGAM.trim()) || (location.origin + location.pathname);
@@ -5939,7 +6063,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         .daftarkanPiagam(state.user.token, state.user.peran, nomorSeri, s.semester || '', s.titimangsa || '');
     }
 
-    function lanjutkanRenderPiagam(student, nisn, s, kodeVerifikasi) {
+    function lanjutkanRenderPiagam(student, nisn, s, kodeVerifikasi, opsi) {
       // Map hidden template elements
       document.getElementById('piagam-instansi-sekolah').textContent = (s.namaSekolah || 'SMA Negeri 1 Wanayasa').toUpperCase();
       document.getElementById('piagam-nama-siswa').textContent = student.nama;
@@ -6050,6 +6174,9 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           
           tampilkanLoading(false);
 
+          // Mode unduh massal: serahkan gambar halaman ke pemanggil (digabung jadi satu PDF)
+          if (opsi && opsi.selesai) { opsi.selesai(null, imgData); return; }
+
           // Initiate physical download
           pdf.save(`Piagam_Teladan_SAKA_${student.nama.replace(/\s+/g, '_')}_${student.nis}.pdf`);
           tampilkanNotif("Piagam Karakter Teladan (PDF A4) berhasil diunduh!", "success");
@@ -6057,6 +6184,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           fixUkurFont.remove();
           container.style.left = '-9999px';
           tampilkanLoading(false);
+          if (opsi && opsi.selesai) { opsi.selesai(err); return; }
           tampilkanNotif("Gagal merender piagam: " + err.message, "error");
         });
       }, 350));
@@ -6370,6 +6498,8 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       if (!listEl) return;
       const data = Array.isArray(state.siswaTeladan) ? state.siswaTeladan : [];
       if (badgeEl) badgeEl.textContent = data.length + ' siswa';
+      const wrapUnduh = document.getElementById('teladan-unduh-massal-wrap');
+      if (wrapUnduh) wrapUnduh.classList.toggle('hidden', !(state.user && state.user.peran === 'Admin') || data.length === 0);
       if (data.length === 0) {
         listEl.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 font-semibold py-4">Belum ada siswa yang meraih predikat Teladan saat ini.</div>';
         return;
@@ -12155,6 +12285,7 @@ function kbsRiwayat(d) {
   bungkus('eksporTabelKeWord', ['docx']);
   bungkus('eksporTabelKeExcel', ['xlsx']);
   bungkus('generatePdfPiagam', ['h2c', 'pdf', 'qr']);
+  bungkus('unduhSemuaPiagamTeladan', ['h2c', 'pdf', 'qr']);
 
   // ---- Foto bukti: mulai diunduh saat kursor/jari menyentuh tombolnya, sebelum diklik ----
   var sudah = {};
