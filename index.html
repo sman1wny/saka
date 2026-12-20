@@ -140,6 +140,23 @@
     .lg-blobs i:nth-child(2) { width: 210px; height: 210px; bottom: 8%; right: -40px; background: radial-gradient(circle at 30% 30%, #fde047, #f97316); animation-delay: -5s; }
     .lg-blobs i:nth-child(3) { width: 180px; height: 180px; top: 46%; left: 58%; background: radial-gradient(circle at 30% 30%, #818cf8, #2563eb); animation-delay: -9s; }
     @keyframes lgGerak { to { transform: translate3d(34px, -30px, 0) scale(1.12); } }
+    /* Amplop pesan: saat ada pesan baru, warnanya berganti-ganti & sedikit bergoyang */
+    @keyframes amplopWarna {
+      0%   { background-color: #e11d48; box-shadow: 0 0 0 0 rgba(225,29,72,.55); }
+      20%  { background-color: #f59e0b; box-shadow: 0 0 0 8px rgba(245,158,11,0); }
+      40%  { background-color: #059669; box-shadow: 0 0 0 0 rgba(5,150,105,.55); }
+      60%  { background-color: #0284c7; box-shadow: 0 0 0 8px rgba(2,132,199,0); }
+      80%  { background-color: #7c3aed; box-shadow: 0 0 0 0 rgba(124,58,237,.55); }
+      100% { background-color: #e11d48; box-shadow: 0 0 0 8px rgba(225,29,72,0); }
+    }
+    @keyframes amplopGoyang {
+      0%, 60%, 100% { transform: rotate(0); }
+      10% { transform: rotate(-12deg); } 20% { transform: rotate(10deg); }
+      30% { transform: rotate(-8deg); }  40% { transform: rotate(6deg); }
+      50% { transform: rotate(-3deg); }
+    }
+    #btn-pesan.amplop-baru { animation: amplopWarna 3s linear infinite, amplopGoyang 2.4s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { #btn-pesan.amplop-baru { animation: amplopWarna 3s linear infinite; } }
     .lg-card { position: relative; width: 100%; max-width: 400px; margin: auto; padding: 28px 22px; border-radius: 34px; color: #fff;
       background: linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.07) 45%, rgba(255,255,255,.14));
       -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
@@ -2404,7 +2421,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
             </button>
           </form>
 
-          <div id="daftar-hari-libur-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
+          <div id="daftar-hari-libur-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 w-full">
             <p class="text-xs text-slate-400 text-center py-3 col-span-full">Memuat data hari libur...</p>
           </div>
         </div>
@@ -2645,7 +2662,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       </section>
 
   <!-- PESAN (ikon amplop) -->
-  <button type="button" onclick="bukaPesan()" title="Pesan" aria-label="Pesan" class="fixed bottom-24 right-4 md:bottom-16 md:right-6 z-40 w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg flex items-center justify-center">
+  <button type="button" id="btn-pesan" onclick="bukaPesan()" title="Pesan" aria-label="Pesan" class="fixed bottom-24 right-4 md:bottom-16 md:right-6 z-40 w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg flex items-center justify-center">
     <i data-lucide="mail" class="w-5 h-5"></i>
     <span id="pesan-titik" class="hidden absolute top-0 right-0 w-3 h-3 rounded-full bg-rose-500 border-2 border-white"></span>
   </button>
@@ -4229,6 +4246,13 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
     }
 
     // ================= PESAN (ikon amplop) =================
+    (function() {
+      const titik = document.getElementById('pesan-titik'), amplop = document.getElementById('btn-pesan');
+      if (!titik || !amplop) return;
+      const sinkron = function() { amplop.classList.toggle('amplop-baru', !titik.classList.contains('hidden')); };
+      new MutationObserver(sinkron).observe(titik, { attributes: true, attributeFilter: ['class'] });
+      sinkron();
+    })();
     function kunciPesan(nama) { return 'saka_pesan_' + nama + '_' + state.user.username; }
 
     function semuaIdPesan() {
@@ -4263,14 +4287,20 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
     }
 
     function kartuPesan(x, warna, tambahan) {
-      const gambar = escapeHtml(x.foto || (x.gambar ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.gambar) + '&sz=w800' : ''));
+      const idGbr = (!x.foto && x.gambar) ? encodeURIComponent(x.gambar) : '';
+      const gambar = escapeHtml(x.foto || (idGbr ? 'https://lh3.googleusercontent.com/d/' + idGbr + '=w1600' : ''));
       const pdf = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(x.foto || '');
-      const pratinjau = pdf ? 'https://drive.google.com/thumbnail?id=' + pdf[1] + '&sz=w800' : gambar;
+      const pratinjau = pdf ? 'https://drive.google.com/thumbnail?id=' + pdf[1] + '&sz=w800'
+        : (idGbr ? 'https://lh3.googleusercontent.com/d/' + idGbr + '=w800' : gambar);
+      // Bila gagal dimuat: coba thumbnail Drive; bila masih gagal, tampilkan keterangan (bukan kotak kosong).
+      const cadangan = idGbr
+        ? ` onerror="if(!this.dataset.c){this.dataset.c='1';this.src='https://drive.google.com/thumbnail?id=${idGbr}&sz=w800';}else{this.outerHTML='<p class=&quot;text-[11px] text-rose-600 font-semibold&quot;>Gambar tidak dapat dimuat. Pastikan berkas poster di Google Drive dibagikan (siapa saja yang memiliki link).</p>';}"`
+        : '';
       return `<article class="border ${warna} rounded-xl p-3 space-y-1.5">
         <p class="text-sm font-bold text-slate-900">${escapeHtml(x.judul)}</p>
         <p class="text-[11px] text-slate-500">${escapeHtml(x.tanggal)}${x.kelas ? ', kelas ' + escapeHtml(x.kelas) : ''}</p>
         ${x.isi ? `<p class="text-xs text-slate-700 whitespace-pre-line">${escapeHtml(x.isi)}</p>` : ''}
-        ${gambar ? `<a href="${gambar}" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="${pratinjau}" alt="${pdf ? 'Pratinjau PDF' : 'Gambar pesan'}" referrerpolicy="no-referrer" class="w-full rounded-lg"></a>` : ''}
+        ${gambar ? `<a href="${gambar}" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="${pratinjau}" alt="${pdf ? 'Pratinjau PDF' : 'Gambar pesan'}" referrerpolicy="no-referrer" class="w-full rounded-lg"${cadangan}></a>` : ''}
         ${pdf ? `<a href="${gambar}" target="_blank" rel="noopener" class="inline-block text-xs font-bold text-emerald-700 underline">Buka PDF</a>` : ''}
         ${x.motivasi ? `<p class="text-xs italic text-emerald-800 bg-emerald-50 rounded-lg p-2">${escapeHtml(x.motivasi)}</p>` : ''}
         ${tambahan || ''}
