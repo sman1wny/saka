@@ -2109,6 +2109,61 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
               </div>
             </div>
           </div>
+
+          <!-- ARSIP SEMESTER (hanya baca) -->
+          <div id="kartu-arsip-semester" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex items-start justify-between gap-3 mb-1">
+              <h2 class="text-xl font-bold text-slate-800 flex items-center">
+                <i data-lucide="archive" class="w-6 h-6 mr-2 text-indigo-600"></i>
+                Arsip Semester
+              </h2>
+              <button type="button" onclick="muatDaftarArsip(true)" class="text-xs font-bold text-slate-500 hover:text-slate-900 px-2 py-1.5 rounded-lg hover:bg-slate-100">Muat ulang daftar</button>
+            </div>
+            <p class="text-xs text-slate-400 font-semibold mb-5">Lihat poin akhir siswa dan log poin dari semester yang sudah di-arsipkan. Hanya untuk dibaca.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Semester</label>
+                <select id="ars-semester" onchange="ubahSemesterArsip()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+                  <option value="">Pilih semester arsip</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Kelas</label>
+                <select id="ars-kelas" onchange="terapkanFilterArsip()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+                  <option value="">Semua kelas</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Cari nama / NIS</label>
+                <input type="text" id="ars-cari" oninput="terapkanFilterArsip(true)" placeholder="Ketik untuk mencari" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              </div>
+              <div id="ars-tipe-wrap" class="hidden">
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Jenis</label>
+                <select id="ars-tipe" onchange="terapkanFilterArsip()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+                  <option value="Semua">Semua</option>
+                  <option value="Prestasi">Prestasi</option>
+                  <option value="Pelanggaran">Pelanggaran</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex gap-2 mb-4">
+              <button type="button" id="ars-btn-siswa" onclick="ubahTampilanArsip('siswa')" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white">Poin Akhir Siswa</button>
+              <button type="button" id="ars-btn-log" onclick="ubahTampilanArsip('log')" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Log Poin</button>
+            </div>
+
+            <p id="ars-status" class="text-xs font-semibold text-slate-400 mb-3">Memuat daftar arsip...</p>
+            <div id="ars-hasil" class="overflow-x-auto rounded-xl border border-slate-200/50 hidden"></div>
+
+            <div id="ars-paging" class="hidden flex items-center justify-between gap-3 pt-4 text-xs text-slate-500 font-bold">
+              <span id="ars-paging-info"></span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="ars-prev" onclick="gantiHalamanArsip(-1)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg disabled:opacity-40">Sebelumnya</button>
+                <button type="button" id="ars-next" onclick="gantiHalamanArsip(1)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg disabled:opacity-40">Berikutnya</button>
+              </div>
+            </div>
+          </div>
       </div>
 
       <!-- PANEL 6: PENGATURAN KELAS & WALI KELAS -->
@@ -2648,6 +2703,21 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
               <li>Mengosongkan riwayat log penulisan poin aktif agar performa database tetap optimal.</li>
               <li>Mereset poin seluruh siswa kembali bersih ke angka <b>100 Poin</b> dasar.</li>
             </ul>
+          </div>
+
+          <div class="p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl space-y-3">
+            <div>
+              <p class="font-bold text-xs text-emerald-800 flex items-center gap-1.5">
+                <i data-lucide="database-backup" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
+                Langkah 1: Cadangkan Spreadsheet
+              </p>
+              <p class="text-[11px] font-medium text-emerald-700 mt-1">Membuat salinan utuh seluruh database (termasuk semua arsip semester) ke folder <b>SAKA_CADANGAN</b> di Google Drive. Disarankan dilakukan sebelum Arsip &amp; Reset Semester.</p>
+            </div>
+            <button type="button" id="btn-cadangkan" onclick="cadangkanSpreadsheet()" class="w-full md:w-auto px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition duration-150 flex items-center justify-center space-x-2 active:scale-95 text-sm shadow-md shadow-emerald-100">
+              <i data-lucide="database-backup" class="w-4 h-4"></i>
+              <span>Cadangkan Sekarang</span>
+            </button>
+            <div id="cadangan-hasil" class="hidden text-[11px] font-semibold text-emerald-800"></div>
           </div>
 
           <form id="form-reset-semester" onsubmit="submitResetSemester(event)"
@@ -7953,6 +8023,10 @@ function gantiTab(tabId) {
   if (tabId === 'kebersihan') {
     muatKebersihan();
   }
+
+  if (tabId === 'laporan') {
+    muatDaftarArsip();
+  }
   
   if (tabId === 'panduan') {
     gantiSubPanduan('aktor');
@@ -8814,6 +8888,217 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
           btn.innerHTML = origText;
         })
         .prosesResetSemester(state.user.token, state.user.peran, pin, konfirmasi);
+    }
+
+    function cadangkanSpreadsheet() {
+      const btn = document.getElementById('btn-cadangkan');
+      const kotak = document.getElementById('cadangan-hasil');
+      const origText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<div class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2 flex-shrink-0"></div><span>Membuat cadangan...</span>`;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          tampilkanNotif(res.pesan, 'success');
+          kotak.innerHTML = '';
+          const baris1 = document.createElement('p');
+          baris1.textContent = 'Terakhir dicadangkan: ' + res.waktu + ' \u2022 ' + res.nama;
+          const tautan = document.createElement('a');
+          tautan.href = res.url;
+          tautan.target = '_blank';
+          tautan.rel = 'noopener';
+          tautan.className = 'underline font-bold';
+          tautan.textContent = 'Buka salinan cadangan';
+          kotak.appendChild(baris1);
+          kotak.appendChild(tautan);
+          kotak.classList.remove('hidden');
+          btn.disabled = false;
+          btn.innerHTML = origText;
+          if (window.lucide) lucide.createIcons();
+        })
+        .withFailureHandler(function(err) {
+          tampilkanNotif('Gagal: ' + err.message, 'error');
+          btn.disabled = false;
+          btn.innerHTML = origText;
+          if (window.lucide) lucide.createIcons();
+        })
+        .cadangkanSpreadsheet(state.user.token, state.user.peran);
+    }
+
+    // ===== ARSIP SEMESTER (hanya baca) =====
+    const arsState = { daftar: [], dimuat: false, kode: '', tampilan: 'siswa', siswa: [], halaman: 1, jumlahHalaman: 1, total: 0, timer: null };
+
+    function arsEsc(t) {
+      if (t === null || t === undefined) return '';
+      return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function arsStatus(teks, galat) {
+      const el = document.getElementById('ars-status');
+      if (!el) return;
+      el.textContent = teks || '';
+      el.className = 'text-xs font-semibold mb-3 ' + (galat ? 'text-rose-600' : 'text-slate-400');
+    }
+    function arsKosongkan() {
+      const h = document.getElementById('ars-hasil');
+      if (h) { h.innerHTML = ''; h.classList.add('hidden'); }
+      const p = document.getElementById('ars-paging');
+      if (p) { p.classList.add('hidden'); p.classList.remove('flex'); }
+    }
+
+    function muatDaftarArsip(paksa) {
+      if (arsState.dimuat && !paksa) return;
+      if (!document.getElementById('ars-semester')) return;
+      arsStatus('Memuat daftar arsip...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          arsState.daftar = res.daftar || [];
+          arsState.dimuat = true;
+          const sel = document.getElementById('ars-semester');
+          const dipilih = sel.value;
+          sel.innerHTML = '<option value="">Pilih semester arsip</option>' +
+            arsState.daftar.map(function(d) { return '<option value="' + arsEsc(d.kode) + '">' + arsEsc(d.label) + '</option>'; }).join('');
+          if (dipilih && arsState.daftar.some(function(d) { return d.kode === dipilih; })) sel.value = dipilih;
+          arsStatus(arsState.daftar.length
+            ? 'Pilih semester untuk melihat arsipnya.'
+            : 'Belum ada arsip semester. Arsip dibuat otomatis saat Arsip & Reset Semester dijalankan.');
+        })
+        .withFailureHandler(function(err) { arsStatus('Gagal memuat daftar arsip: ' + err.message, true); })
+        .dapatkanDaftarArsipSemester(state.user.token, state.user.peran);
+    }
+
+    function ubahSemesterArsip() {
+      arsState.kode = document.getElementById('ars-semester').value;
+      arsState.siswa = [];
+      arsKosongkan();
+      document.getElementById('ars-kelas').innerHTML = '<option value="">Semua kelas</option>';
+      if (!arsState.kode) { arsStatus('Pilih semester untuk melihat arsipnya.'); return; }
+      muatRingkasanArsip(function() { if (arsState.tampilan === 'log') muatLogArsip(1); });
+    }
+
+    function ubahTampilanArsip(t) {
+      arsState.tampilan = t;
+      document.getElementById('ars-btn-siswa').className = 'px-4 py-2 rounded-lg text-xs font-bold ' + (t === 'siswa' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+      document.getElementById('ars-btn-log').className = 'px-4 py-2 rounded-lg text-xs font-bold ' + (t === 'log' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+      document.getElementById('ars-tipe-wrap').classList.toggle('hidden', t !== 'log');
+      arsKosongkan();
+      if (!arsState.kode) return;
+      if (t === 'siswa') renderArsipSiswa(); else muatLogArsip(1);
+    }
+
+    function terapkanFilterArsip(tunda) {
+      if (!arsState.kode) return;
+      if (arsState.tampilan === 'siswa') { renderArsipSiswa(); return; }
+      clearTimeout(arsState.timer);
+      if (tunda) arsState.timer = setTimeout(function() { muatLogArsip(1); }, 450);
+      else muatLogArsip(1);
+    }
+
+    function muatRingkasanArsip(selesai) {
+      arsStatus('Memuat arsip ' + arsState.kode.replace('_', ' ').replace('_', '/').replace('_', '/') + '...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          arsState.siswa = res.siswa || [];
+          const selK = document.getElementById('ars-kelas');
+          selK.innerHTML = '<option value="">Semua kelas</option>' +
+            (res.kelas || []).map(function(k) { return '<option value="' + arsEsc(k) + '">' + arsEsc(k) + '</option>'; }).join('');
+          if (arsState.tampilan === 'siswa') renderArsipSiswa();
+          else arsStatus('');
+          if (selesai) selesai();
+        })
+        .withFailureHandler(function(err) { arsStatus('Gagal memuat arsip: ' + err.message, true); })
+        .dapatkanRingkasanArsipSemester(state.user.token, state.user.peran, arsState.kode);
+    }
+
+    function renderArsipSiswa() {
+      const kelas = document.getElementById('ars-kelas').value;
+      const cari = document.getElementById('ars-cari').value.trim().toLowerCase();
+      const hasil = arsState.siswa.filter(function(s) {
+        if (kelas && s.kelas !== kelas) return false;
+        if (cari && (s.nama + ' ' + s.nis).toLowerCase().indexOf(cari) === -1) return false;
+        return true;
+      });
+      const h = document.getElementById('ars-hasil');
+      document.getElementById('ars-paging').classList.add('hidden');
+      document.getElementById('ars-paging').classList.remove('flex');
+      if (!hasil.length) {
+        h.innerHTML = '';
+        h.classList.add('hidden');
+        arsStatus(arsState.siswa.length ? 'Tidak ada siswa yang cocok dengan filter.' : 'Tidak ada data siswa yang dapat Anda lihat pada arsip ini.');
+        return;
+      }
+      const batas = 500;
+      const tampil = hasil.slice(0, batas);
+      let html = '<table class="w-full text-left border-collapse"><thead class="bg-slate-50 border-b border-slate-200"><tr class="text-slate-500 font-extrabold text-xs uppercase tracking-wider">' +
+        '<th class="p-3">No</th><th class="p-3">NIS</th><th class="p-3">Nama</th><th class="p-3">Kelas</th>' +
+        '<th class="p-3 text-center">Pelanggaran</th><th class="p-3 text-center">Prestasi</th><th class="p-3 text-center">Poin Akhir</th><th class="p-3">Status</th></tr></thead>' +
+        '<tbody class="text-sm text-slate-600 divide-y divide-slate-100">';
+      tampil.forEach(function(s, i) {
+        html += '<tr><td class="p-3">' + (i + 1) + '</td><td class="p-3">' + arsEsc(s.nis) + '</td><td class="p-3 font-semibold text-slate-800">' + arsEsc(s.nama) + '</td><td class="p-3">' + arsEsc(s.kelas) + '</td>' +
+          '<td class="p-3 text-center text-rose-600 font-bold">' + arsEsc(s.pelanggaran) + '</td><td class="p-3 text-center text-emerald-600 font-bold">' + arsEsc(s.prestasi) + '</td>' +
+          '<td class="p-3 text-center font-extrabold text-slate-800">' + arsEsc(s.total) + '</td><td class="p-3">' + arsEsc(s.status) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      h.innerHTML = html;
+      h.classList.remove('hidden');
+      arsStatus(hasil.length + ' siswa' + (hasil.length > batas ? ' (menampilkan ' + batas + ' pertama, persempit dengan filter)' : '') + ' \u2022 ' + arsState.kode.split('_')[0] + ' ' + arsState.kode.split('_')[1] + '/' + arsState.kode.split('_')[2]);
+    }
+
+    function muatLogArsip(halaman) {
+      if (!arsState.kode) return;
+      arsState.halaman = halaman || 1;
+      arsStatus('Memuat log poin...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          arsState.jumlahHalaman = res.jumlahHalaman;
+          arsState.total = res.total;
+          arsState.halaman = res.halaman;
+          renderArsipLog(res);
+        })
+        .withFailureHandler(function(err) { arsStatus('Gagal memuat log: ' + err.message, true); })
+        .dapatkanLogArsipSemester(state.user.token, state.user.peran, arsState.kode, {
+          cari: document.getElementById('ars-cari').value,
+          tipe: document.getElementById('ars-tipe').value,
+          kelas: document.getElementById('ars-kelas').value,
+          halaman: arsState.halaman
+        });
+    }
+
+    function renderArsipLog(res) {
+      const h = document.getElementById('ars-hasil');
+      const p = document.getElementById('ars-paging');
+      if (!res.rows.length) {
+        h.innerHTML = '';
+        h.classList.add('hidden');
+        p.classList.add('hidden'); p.classList.remove('flex');
+        arsStatus('Tidak ada log yang cocok dengan filter.');
+        return;
+      }
+      let html = '<table class="w-full text-left border-collapse"><thead class="bg-slate-50 border-b border-slate-200"><tr class="text-slate-500 font-extrabold text-xs uppercase tracking-wider">' +
+        '<th class="p-3">Waktu</th><th class="p-3">Siswa</th><th class="p-3">Kelas</th><th class="p-3">Aktivitas</th><th class="p-3">Tipe</th><th class="p-3 text-center">Poin</th><th class="p-3">Catatan</th><th class="p-3">Penilai</th></tr></thead>' +
+        '<tbody class="text-sm text-slate-600 divide-y divide-slate-100">';
+      res.rows.forEach(function(r) {
+        const warna = r.tipe === 'Prestasi' ? 'text-emerald-600' : 'text-rose-600';
+        html += '<tr><td class="p-3 whitespace-nowrap">' + arsEsc(r.tanggal) + '</td>' +
+          '<td class="p-3"><div class="font-semibold text-slate-800">' + arsEsc(r.nama) + '</div><div class="text-[11px] text-slate-400">' + arsEsc(r.nis) + '</div></td>' +
+          '<td class="p-3">' + arsEsc(r.kelas || '-') + '</td><td class="p-3">' + arsEsc(r.aktivitas) + '</td>' +
+          '<td class="p-3 font-bold ' + warna + '">' + arsEsc(r.tipe) + '</td><td class="p-3 text-center font-extrabold ' + warna + '">' + arsEsc(r.poin) + '</td>' +
+          '<td class="p-3">' + arsEsc(r.catatan || '-') + '</td><td class="p-3">' + arsEsc(r.penilai) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      h.innerHTML = html;
+      h.classList.remove('hidden');
+      arsStatus(res.total + ' log ditemukan');
+      p.classList.remove('hidden'); p.classList.add('flex');
+      document.getElementById('ars-paging-info').textContent = 'Halaman ' + res.halaman + ' dari ' + res.jumlahHalaman;
+      document.getElementById('ars-prev').disabled = res.halaman <= 1;
+      document.getElementById('ars-next').disabled = res.halaman >= res.jumlahHalaman;
+    }
+
+    function gantiHalamanArsip(arah) {
+      const baru = arsState.halaman + arah;
+      if (baru < 1 || baru > arsState.jumlahHalaman) return;
+      muatLogArsip(baru);
+      document.getElementById('kartu-arsip-semester').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // Otomatis mengisi Nama Petugas Absensi berdasarkan NIS yang diketik/dipilih,
