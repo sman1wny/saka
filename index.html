@@ -1547,12 +1547,21 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
             <div class="relative z-10 flex items-center gap-4">
               <div class="w-14 h-14 rounded-2xl bg-white flex items-center justify-center flex-shrink-0 shadow-sm"><span class="ik ik-32 ik-prestasi"></span></div>
               <div class="min-w-0">
-                <h2 class="text-lg md:text-xl font-extrabold tracking-tight">Prestasi Saya</h2>
+                <h2 id="prestasi-judul" class="text-lg md:text-xl font-extrabold tracking-tight">Prestasi Saya</h2>
                 <p id="prestasi-ringkas" class="text-xs text-emerald-50 font-semibold mt-0.5">-</p>
               </div>
             </div>
           </div>
+          <div class="flex gap-1 bg-white border border-slate-200/60 rounded-2xl p-1 text-xs font-extrabold w-full">
+            <button type="button" id="prestasi-tab-saya" onclick="pilihTabPrestasi('saya')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white transition">Prestasiku</button>
+            <button type="button" id="prestasi-tab-semua" onclick="pilihTabPrestasi('semua')" class="flex-1 py-2 px-3 rounded-xl text-slate-500 transition">Prestasi Semester Ini</button>
+          </div>
           <div id="prestasi-list" class="space-y-3 w-full"></div>
+          <div id="prestasi-semua" class="hidden space-y-3 w-full">
+            <p id="prestasi-semua-ringkas" class="text-[11px] text-slate-500 font-semibold px-1"></p>
+            <select id="prestasi-semua-filter" onchange="renderPrestasiSemester()" class="minimal-select w-full px-3 py-2.5 text-xs font-bold"></select>
+            <div id="prestasi-semua-list" class="space-y-3 w-full"></div>
+          </div>
         </section>
 
         <!-- PANEL PELANGGARAN (akun Siswa) -->
@@ -3746,6 +3755,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       currentPageLog: 1,
       itemsPerPageLog: 15,
       siswaTeladan: [],
+      prestasiSemester: [],
       kelasConfig: [],
       user: null,
       pengaturanSekolah: {
@@ -4459,6 +4469,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
             state.currentPageLog = 1;
             state.kelasConfig = data.kelasConfig || [];
             state.siswaTeladan = data.siswaTeladan || [];
+            state.prestasiSemester = data.prestasiSemester || [];
             state.spreadsheetUrl = data.spreadsheetUrl || '';
             
             if (data.pengaturanSekolah) {
@@ -8452,7 +8463,65 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
       };
       isiDaftar('Prestasi', 'prestasi-list', 'prestasi-ringkas', 'Belum ada prestasi tercatat. Terus semangat berkarya! 🌟');
       isiDaftar('Pelanggaran', 'pelanggaran-list', 'pelanggaran-ringkas', 'Belum ada pelanggaran tercatat. Pertahankan ya! 👍');
+      renderPrestasiSemester();
       deferLucide();
+    }
+
+    // ===== Galeri prestasi semester ini (semua siswa) =====
+    function pilihTabPrestasi(mode) {
+      const semua = mode === 'semua';
+      document.getElementById('prestasi-list').classList.toggle('hidden', semua);
+      document.getElementById('prestasi-semua').classList.toggle('hidden', !semua);
+      const aktif = 'flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white transition';
+      const pasif = 'flex-1 py-2 px-3 rounded-xl text-slate-500 transition';
+      document.getElementById('prestasi-tab-saya').className = semua ? pasif : aktif;
+      document.getElementById('prestasi-tab-semua').className = semua ? aktif : pasif;
+      const judul = document.getElementById('prestasi-judul');
+      if (judul) judul.textContent = semua ? 'Prestasi Semester Ini' : 'Prestasi Saya';
+      if (semua) renderPrestasiSemester();
+    }
+
+    function renderPrestasiSemester() {
+      const el = document.getElementById('prestasi-semua-list');
+      const filterEl = document.getElementById('prestasi-semua-filter');
+      const ring = document.getElementById('prestasi-semua-ringkas');
+      if (!el || !filterEl) return;
+      const data = Array.isArray(state.prestasiSemester) ? state.prestasiSemester : [];
+      // Isi pilihan filter (jenis prestasi) sekali per perubahan data.
+      const hitung = {};
+      data.forEach(function(x) { hitung[x.aktivitas] = (hitung[x.aktivitas] || 0) + x.anggota.length; });
+      const jenis = Object.keys(hitung).sort(function(a, b) { return hitung[b] - hitung[a] || a.localeCompare(b, 'id'); });
+      const dipilih = filterEl.value || '';
+      filterEl.innerHTML = '<option value="">Semua jenis prestasi</option>' + jenis.map(function(j) {
+        return '<option value="' + escapeHtml(j) + '"' + (j === dipilih ? ' selected' : '') + '>' + escapeHtml(j) + ' (' + hitung[j] + ')</option>';
+      }).join('');
+      const tampil = data.filter(function(x) { return !dipilih || x.aktivitas === dipilih; });
+      const orang = {};
+      tampil.forEach(function(x) { x.anggota.forEach(function(a) { orang[a.nama + '|' + a.kelas] = true; }); });
+      const sem = (state.pengaturanSekolah && state.pengaturanSekolah.semester) ? ' (' + state.pengaturanSekolah.semester + ')' : '';
+      if (ring) ring.textContent = tampil.length ? (tampil.length + ' catatan prestasi dari ' + Object.keys(orang).length + ' siswa' + sem + '. Semoga jadi penyemangat! 🌟') : '';
+      if (!tampil.length) {
+        el.innerHTML = '<div class="bg-white border border-slate-200/60 rounded-2xl p-8 text-center text-xs font-semibold text-slate-400">Belum ada prestasi tercatat semester ini. Yuk jadi yang pertama! 🌟</div>';
+        return;
+      }
+      el.innerHTML = tampil.map(function(x) {
+        const peta = {};
+        x.anggota.forEach(function(a) { (peta[a.kelas] = peta[a.kelas] || []).push(a); });
+        const baris = Object.keys(peta).sort(function(a, b) { return a.localeCompare(b, 'id', { numeric: true }); }).map(function(k) {
+          return '<span class="block"><b class="text-indigo-600">' + escapeHtml(k) + '</b> (' + peta[k].length + '): ' + peta[k].map(function(a) {
+            return a.saya ? '<span style="background:#fef3c7;border-radius:4px;padding:0 3px;font-weight:800">' + escapeHtml(a.nama) + ' (kamu)</span>' : escapeHtml(a.nama);
+          }).join(', ') + '</span>';
+        }).join('');
+        const cat = x.catatan ? '<p class="italic text-slate-500 bg-slate-50 p-2 rounded-xl break-words inline-block max-w-full font-semibold text-xs">"' + escapeHtml(x.catatan) + '"</p>' : '';
+        return '<div class="p-4 bg-white rounded-2xl border border-slate-200/60 shadow-sm flex justify-between items-start gap-3 text-xs" style="border-left:4px solid #10b981">' +
+          '<div class="space-y-1.5 flex-1 min-w-0">' +
+            '<p class="text-[10px] text-slate-400 font-extrabold uppercase">' + escapeHtml(x.tanggal) + '</p>' +
+            '<p class="text-sm font-extrabold text-slate-800 break-words">' + escapeHtml(x.aktivitas) + '</p>' +
+            '<div class="text-[11px] leading-relaxed font-semibold text-slate-700 break-words" style="max-height:7rem;overflow-y:auto">' + baris + '</div>' + cat +
+          '</div>' +
+          '<span class="flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-black border bg-emerald-50 text-emerald-700 border-emerald-100">+' + escapeHtml(String(x.poin)) + '</span>' +
+        '</div>';
+      }).join('');
     }
 
     function formatTglStatusTampil(iso) {
