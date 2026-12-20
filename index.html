@@ -4744,6 +4744,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
             state.kelasConfig = data.kelasConfig || [];
             state.siswaTeladan = data.siswaTeladan || [];
             state.ringkasanLencana = data.ringkasanLencana || null;
+            state.sebaranKarakter = data.sebaranKarakter || null;
             state.prestasiSemester = data.prestasiSemester || [];
             state.spreadsheetUrl = data.spreadsheetUrl || '';
             
@@ -7083,9 +7084,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
 
       // --- LOGIKA UTAMA GRAPHIC CHART ---
       const chartContainer = document.getElementById('chart-container');
-      if (isSiswa) {
-        if (chartContainer) chartContainer.classList.add('hidden');
-      } else {
+      {
         if (chartContainer) chartContainer.classList.remove('hidden');
         
         const chartTitle = document.getElementById('chart-title-text');
@@ -7110,14 +7109,21 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
 
         // Catatan otomatis dari sistem (Alpa absensi & Piket Konsisten) tidak ditampilkan di grafik sebaran.
         const aktivitasDikecualikanGrafik = ['Alpa Tanpa Keterangan (Absensi Kelas)', 'Piket Konsisten Bulanan', 'Tidak Piket (Piket Kelas)'];
-        (state.log || []).forEach(l => {
-          if (aktivitasDikecualikanGrafik.indexOf(l.aktivitas) !== -1) return;
-          if (l.tipe === 'Pelanggaran') {
-            pelanggaranCounts[l.aktivitas] = (pelanggaranCounts[l.aktivitas] || 0) + 1;
-          } else if (l.tipe === 'Prestasi' && l.aktivitas !== 'Kehadiran Sempurna Mingguan') {
-            prestasiCounts[l.aktivitas] = (prestasiCounts[l.aktivitas] || 0) + 1;
-          }
-        });
+        // Siswa hanya menerima log miliknya sendiri; sebaran "Seluruh Siswa" untuk siswa datang sebagai angka agregat dari server.
+        const sebaranServer = isSiswa ? (state.sebaranKarakter || { pelanggaran: {}, prestasi: {}, bulan: {} }) : null;
+        if (sebaranServer) {
+          Object.keys(sebaranServer.pelanggaran || {}).forEach(k => { pelanggaranCounts[k] = (pelanggaranCounts[k] || 0) + sebaranServer.pelanggaran[k]; });
+          Object.keys(sebaranServer.prestasi || {}).forEach(k => { prestasiCounts[k] = (prestasiCounts[k] || 0) + sebaranServer.prestasi[k]; });
+        } else {
+          (state.log || []).forEach(l => {
+            if (aktivitasDikecualikanGrafik.indexOf(l.aktivitas) !== -1) return;
+            if (l.tipe === 'Pelanggaran') {
+              pelanggaranCounts[l.aktivitas] = (pelanggaranCounts[l.aktivitas] || 0) + 1;
+            } else if (l.tipe === 'Prestasi' && l.aktivitas !== 'Kehadiran Sempurna Mingguan') {
+              prestasiCounts[l.aktivitas] = (prestasiCounts[l.aktivitas] || 0) + 1;
+            }
+          });
+        }
 
         let pelanggaranData = Object.keys(pelanggaranCounts).map(key => ({
           label: key,
@@ -7144,15 +7150,22 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           const dt = new Date(sekarang.getFullYear(), sekarang.getMonth() - i, 1);
           tren.push({ y: dt.getFullYear(), m: dt.getMonth(), tahun: dt.getFullYear(), label: GK_BULAN[dt.getMonth()], pel: 0, pres: 0 });
         }
-        (state.log || []).forEach(l => {
-          if (aktivitasDikecualikanGrafik.indexOf(l.aktivitas) !== -1) return;
-          const tg = gkParseTanggal(l.tanggal);
-          if (!tg) return;
-          const slot = tren.find(t => t.y === tg.y && t.m === tg.m);
-          if (!slot) return;
-          if (l.tipe === 'Pelanggaran') slot.pel++;
-          else if (l.tipe === 'Prestasi' && l.aktivitas !== 'Kehadiran Sempurna Mingguan') slot.pres++;
-        });
+        if (sebaranServer) {
+          tren.forEach(t => {
+            const b = (sebaranServer.bulan || {})[t.y + '-' + ('0' + (t.m + 1)).slice(-2)];
+            if (b) { t.pel = b.pel || 0; t.pres = b.pres || 0; }
+          });
+        } else {
+          (state.log || []).forEach(l => {
+            if (aktivitasDikecualikanGrafik.indexOf(l.aktivitas) !== -1) return;
+            const tg = gkParseTanggal(l.tanggal);
+            if (!tg) return;
+            const slot = tren.find(t => t.y === tg.y && t.m === tg.m);
+            if (!slot) return;
+            if (l.tipe === 'Pelanggaran') slot.pel++;
+            else if (l.tipe === 'Prestasi' && l.aktivitas !== 'Kehadiran Sempurna Mingguan') slot.pres++;
+          });
+        }
         gkTren(tren);
       }
 
