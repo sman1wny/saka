@@ -596,6 +596,8 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
 .p360-info{display:flex;flex-direction:column;gap:.45rem}
 .p360-info div{display:flex;gap:.55rem;align-items:flex-start;padding:.55rem .7rem;border-radius:.7rem;font-weight:600;line-height:1.4}
 .p360-info .baik{background:#ecfdf5;color:#065f46}.p360-info .biasa{background:#f1f5f9;color:#334155}.p360-info .waspada{background:#fffbeb;color:#92400e}.p360-info .perhatian{background:#fef2f2;color:#991b1b}
+.p360-dua.p360-sejajar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:.5rem}
+.p360-riwayat li{flex-wrap:wrap;justify-content:flex-start;gap:0 .4rem;break-inside:avoid;padding-bottom:.2rem;border-bottom:1px solid #f1f5f9}.p360-riwayat small{flex:0 0 100%;color:#64748b}.p360-riwayat span{flex:1;min-width:0;overflow-wrap:anywhere}
 .p360-kosong{color:#94a3b8;font-style:italic;font-weight:600}
 .p360-cetak-kop{display:none}
 #modal-profil360{padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px));overflow:hidden}
@@ -614,6 +616,38 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
   #modal-profil360 .p360-modal-kotak{display:block!important;position:static!important;box-shadow:none!important;max-height:none!important;overflow:visible!important}
   #profil360-isi{max-height:none!important;overflow:visible!important}
   #modal-profil360{position:static!important;background:#fff!important;padding:0!important;display:block!important;overflow:visible!important}
+  /* Cetak padat: muat 1 halaman A4 */
+  html,body{background:#fff!important;min-height:0!important;height:auto!important}
+  body{display:block!important}
+  .p360-induk{margin:0!important;padding:0!important;min-height:0!important;max-width:none!important;width:100%!important;border:0!important;box-shadow:none!important;animation:none!important;transform:none!important;background:transparent!important}
+  #profil360-isi,#profil360-saya{padding:0!important;margin:0!important;background:#fff!important}
+  .p360{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px!important;font-size:10.5px!important}
+  .p360>*{grid-column:1/-1;margin:0!important}
+  .p360>:nth-child(5){grid-column:1}
+  .p360>:nth-child(6){grid-column:2}
+  .p360-cetak-kop{padding-bottom:3px!important;margin:0!important}
+  .p360-hero{padding:6px 10px!important;border-radius:8px!important;gap:10px!important}
+  .p360-skor b{font-size:22px!important}
+  .p360-lencana{margin-top:3px!important}
+  .p360-grid4{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+  .p360-ubin{padding:4px 8px!important;border-radius:8px!important}
+  .p360-ubin b{font-size:15px!important;margin:0!important}
+  .p360-kartu{padding:6px 8px!important;border-radius:8px!important;break-inside:avoid;page-break-inside:avoid}
+  .p360-kartu h4{margin:0 0 4px!important;font-size:9.5px!important}
+  .p360-info{display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important}
+  .p360-info div{padding:3px 7px!important;border-radius:6px!important;line-height:1.3!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p360-bar{height:8px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p360-legenda{margin-top:3px!important;gap:2px 8px!important;font-size:9.5px!important}
+  .p360-legenda span:before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p360-tren{height:60px!important;overflow:visible!important;gap:4px!important;padding:0!important}
+  .p360-kol{flex:1 1 0!important;min-width:0}
+  .p360-kol small{margin-top:1px!important;font-size:8.5px!important}
+  .p360-dua{grid-template-columns:1fr 1fr!important;gap:6px!important}
+  .p360-daftar{gap:1px!important}
+  .p360-panjang{break-inside:auto!important;page-break-inside:auto!important}
+  .p360-panjang h4{break-after:avoid}
+  .p360-riwayat{display:block!important}
+  .p360-riwayat li{page-break-inside:avoid;padding:1px 0;border-bottom:1px solid #f1f5f9}
 }
 </style>
 
@@ -12994,12 +13028,16 @@ document.addEventListener('click', e => {
     } else h += '<p class="p360-kosong" style="margin:0">Belum ada catatan poin semester ini.</p>';
     h += '</div>';
 
-    // Catatan terbanyak
-    var daftar = function (arr, warna) {
-      return arr && arr.length ? '<ul class="p360-daftar">' + arr.map(function (x) { return '<li><span>' + esc(x.aktivitas) + '</span><b style="color:' + warna + '">' + x.jumlah + '×</b></li>'; }).join('') + '</ul>' : '<p class="p360-kosong" style="margin:0">Belum ada.</p>';
+    // Semua catatan prestasi & pelanggaran
+    var daftarSemua = function (judul, arr, warna, tanda) {
+      var isi = !res.riwayat ? '<p class="p360-kosong" style="margin:0">Perbarui Apps Script (Profil360) untuk menampilkan daftar lengkap.</p>'
+        : !arr.length ? '<p class="p360-kosong" style="margin:0">Belum ada.</p>'
+        : '<ul class="p360-daftar p360-riwayat">' + arr.map(function (x) { return '<li><small>' + esc(x.tanggal) + '</small><span>' + esc(x.aktivitas) + '</span><b style="color:' + warna + '">' + tanda + x.poin + '</b></li>'; }).join('') + '</ul>';
+      return '<div class="p360-kartu p360-panjang"><h4>' + judul + (res.riwayat ? ' (' + arr.length + ')' : '') + '</h4>' + isi + '</div>';
     };
-    h += '<div class="p360-dua"><div class="p360-kartu"><h4>Prestasi terbanyak</h4>' + daftar(res.prestasiTerbanyak, '#047857') + '</div>' +
-      '<div class="p360-kartu"><h4>Pelanggaran terbanyak</h4>' + daftar(res.pelanggaranTerbanyak, '#be123c') + '</div></div>';
+    var rw = res.riwayat || { prestasi: [], pelanggaran: [] };
+    h += '<div class="p360-dua p360-sejajar">' + daftarSemua('Semua prestasi', rw.prestasi, '#047857', '+') +
+      daftarSemua('Semua pelanggaran', rw.pelanggaran, '#be123c', '-') + '</div>';
 
     // Piket & piagam
     h += '<div class="p360-dua"><div class="p360-kartu"><h4>Piket kelas</h4>' +
@@ -13022,16 +13060,21 @@ document.addEventListener('click', e => {
   window.cetakProfil360 = function (idWadah) {
     var el = document.getElementById(idWadah);
     if (!el) return;
-    var disembunyikan = [], n = el;
+    var disembunyikan = [], diringkas = [], n = el;
+    // Margin kertas hanya berlaku saat mencetak profil ini.
+    var gayaHalaman = document.createElement('style');
+    gayaHalaman.textContent = '@page{size:A4 portrait;margin:8mm}';
+    document.head.appendChild(gayaHalaman);
     while (n && n !== document.body) {
       var induk = n.parentNode;
       if (!induk) break;
       Array.prototype.forEach.call(induk.children, function (sib) {
         if (sib !== n && sib.tagName !== 'SCRIPT' && sib.tagName !== 'STYLE') { sib.classList.add('p360-sembunyi'); disembunyikan.push(sib); }
       });
+      if (induk !== document.body) { induk.classList.add('p360-induk'); diringkas.push(induk); }
       n = induk;
     }
-    var bersih = function () { disembunyikan.forEach(function (x) { x.classList.remove('p360-sembunyi'); }); window.removeEventListener('afterprint', bersih); };
+    var bersih = function () { disembunyikan.forEach(function (x) { x.classList.remove('p360-sembunyi'); }); diringkas.forEach(function (x) { x.classList.remove('p360-induk'); }); gayaHalaman.remove(); window.removeEventListener('afterprint', bersih); };
     window.addEventListener('afterprint', bersih);
     setTimeout(function () { window.print(); }, 80);
   };
