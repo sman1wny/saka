@@ -598,6 +598,11 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
 .p360-info .baik{background:#ecfdf5;color:#065f46}.p360-info .biasa{background:#f1f5f9;color:#334155}.p360-info .waspada{background:#fffbeb;color:#92400e}.p360-info .perhatian{background:#fef2f2;color:#991b1b}
 .p360-kosong{color:#94a3b8;font-style:italic;font-weight:600}
 .p360-cetak-kop{display:none}
+#modal-profil360{padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px));overflow:hidden}
+#modal-profil360 .p360-modal-kotak{display:flex;flex-direction:column;max-height:100%}
+.p360-modal-kepala{flex:0 0 auto}
+#profil360-isi{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#profil360-isi>.p360>*{flex-shrink:0}
 .p360-tombol{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:.7rem;border:1px solid #cbd5e1;background:#fff;font-size:11px;font-weight:800;color:#334155;cursor:pointer}
 .p360-tombol:active{transform:scale(.97)}
 @media print{
@@ -606,7 +611,8 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
   .p360-cetak-kop b{display:block;font-size:14px}.p360-cetak-kop span{font-size:11px}
   .p360-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .p360-bar i,.p360-batang i,.p360-lencana{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .p360-modal-kotak{position:static!important;box-shadow:none!important;max-height:none!important;overflow:visible!important}
+  #modal-profil360 .p360-modal-kotak{display:block!important;position:static!important;box-shadow:none!important;max-height:none!important;overflow:visible!important}
+  #profil360-isi{max-height:none!important;overflow:visible!important}
   #modal-profil360{position:static!important;background:#fff!important;padding:0!important;display:block!important;overflow:visible!important}
 }
 </style>
@@ -3011,19 +3017,19 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
 
   <!-- MODAL DETAIL SISWA & EDIT BIODATA -->
   <!-- MODAL PROFIL KARAKTER 360° (staf) -->
-  <div id="modal-profil360" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] flex items-center justify-center p-4 overflow-y-auto">
-    <div class="p360-modal-kotak bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden border border-slate-100 my-8">
-      <div class="p360-tanpa-cetak bg-gradient-to-r from-indigo-900 to-slate-900 text-white px-6 py-4 flex justify-between items-center gap-3">
+  <div id="modal-profil360" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] flex items-center justify-center" onclick="if(event.target===this)tutupProfil360()">
+    <div class="p360-modal-kotak bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden border border-slate-100" role="dialog" aria-modal="true" aria-label="Profil Karakter 360°">
+      <div class="p360-modal-kepala p360-tanpa-cetak bg-gradient-to-r from-indigo-900 to-slate-900 text-white px-6 py-4 flex justify-between items-center gap-3">
         <div class="min-w-0">
           <h3 class="font-bold text-sm uppercase tracking-wider">Profil Karakter 360°</h3>
           <p class="text-[10px] text-slate-300 font-medium mt-0.5 truncate"><span id="profil360-judul"></span> &bull; <span id="profil360-sub"></span></p>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
           <button type="button" onclick="cetakProfil360('profil360-isi')" class="text-white bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg text-xs font-bold transition">Cetak / PDF</button>
-          <button type="button" onclick="tutupProfil360()" class="text-slate-300 hover:text-white bg-white/10 p-1.5 rounded-lg transition" aria-label="Tutup"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <button type="button" onclick="tutupProfil360()" class="text-slate-300 hover:text-white bg-white/10 p-1.5 rounded-lg transition" aria-label="Tutup"><span aria-hidden="true" class="block w-4 h-4 leading-4 text-center text-sm font-bold">✕</span></button>
         </div>
       </div>
-      <div id="profil360-isi" class="p-5 max-h-[75vh] overflow-y-auto no-scrollbar" style="background:#f8fafc"></div>
+      <div id="profil360-isi" class="p-5" style="background:#f8fafc"></div>
     </div>
   </div>
 
@@ -12943,7 +12949,7 @@ document.addEventListener('click', e => {
   window.profil360Html = function (res) {
     var s = res.siswa, A = res.absensi, p = res.poin, pk = res.piket, l = lencanaDari(s.total);
     var sm = A.semester, tot = jml(sm), pct = tot ? Math.round(sm.H / tot * 100) : null;
-    var peng = (window.state && state.pengaturanSekolah) || {};
+    var peng = (typeof state !== 'undefined' && state.pengaturanSekolah) || {};
     var h = '<div class="p360">';
     h += '<div class="p360-cetak-kop"><b>' + esc(peng.namaSekolah || 'SMA Negeri 1 Wanayasa') + '</b><span>Profil Karakter 360° • ' + esc(res.semesterAktif || '') + ' • dicetak ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + '</span></div>';
 
@@ -13031,22 +13037,27 @@ document.addEventListener('click', e => {
   };
 
   // ---- Modal (staf) ----
+  var urutan = 0;
   window.bukaProfil360 = function (nis, nama, kelas) {
+    var nomor = ++urutan;
     var m = document.getElementById('modal-profil360'), isi = document.getElementById('profil360-isi');
     if (!m || !isi) return;
     m.classList.remove('hidden');
     safeSetText('profil360-judul', nama || 'Profil Karakter 360°');
     safeSetText('profil360-sub', 'NIS ' + nis + (kelas ? ' • Kelas ' + kelas : ''));
     isi.innerHTML = '<div style="padding:2.5rem 0;text-align:center"><div class="garis-muat" style="width:12rem;margin:0 auto"></div><p style="margin-top:.75rem;font-size:12px;font-weight:700;color:#94a3b8">Menyusun profil karakter...</p></div>';
-    ambil(nis, function (res) { isi.innerHTML = window.profil360Html(res); }, function (pesan) {
+    isi.scrollTop = 0;
+    ambil(nis, function (res) { if (nomor === urutan) isi.innerHTML = window.profil360Html(res); }, function (pesan) {
+      if (nomor !== urutan) return;
       isi.innerHTML = '<p class="p360-kosong" style="padding:2rem 0;text-align:center">' + esc(pesan) + '</p>';
     });
   };
   window.tutupProfil360 = function () { var m = document.getElementById('modal-profil360'); if (m) m.classList.add('hidden'); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') window.tutupProfil360(); });
 
   // ---- Inline (akun Siswa, di tab Profil) ----
   window.muatProfil360Saya = function (paksa) {
-    if (!window.state || !state.user || state.user.peran !== 'Siswa') return;
+    if (typeof state === 'undefined' || !state.user || state.user.peran !== 'Siswa') return;
     var w = document.getElementById('profil360-saya');
     if (!w) return;
     var nis = String(state.user.username);
