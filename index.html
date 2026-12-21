@@ -6421,7 +6421,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
             return;
           }
           document.getElementById('piagam-nomor-seri').textContent = 'NOMOR SERI: ' + res.nomorSeri;
-          lanjutkanRenderPiagam({ nama: 'Kelas ' + kelas, nis: '', kelas: kelas }, '', state.pengaturanSekolah || {}, res.kode, {
+          lanjutkanRenderPiagam({ nama: 'Kelas ' + kelas, nis: '', kelas: kelas }, '', Object.assign({}, state.pengaturanSekolah, res.titimangsa ? { titimangsa: res.titimangsa } : {}), res.kode, {
             lomba: { jenis: jenis, namaLomba: res.namaLomba, periode: res.periode, wali: res.wali, skor: res.skor,
               berkas: 'Piagam_Juara_' + jenis + '_' + kelas.replace(/\s+/g, '_') + '_' + bulan + '.pdf' }
           });
@@ -11980,7 +11980,39 @@ function pilihTabLomba(tab) {
     document.getElementById('lomba-tab-' + t).className = 'flex-1 py-2 rounded-lg text-xs font-bold transition ' + (aktif ? 'bg-emerald-600 text-white' : 'text-slate-500');
     document.getElementById('lomba-isi-' + t).classList.toggle('hidden', !aktif);
   });
+  muatTitimangsaLomba(tab);
   if (tab === 'tepatwaktu') muatTepatWaktu(); else muatKebersihan();
+}
+
+// Isian titimangsa piagam, khusus Admin, satu per jenis lomba.
+function muatTitimangsaLomba(jenis) {
+  if (!state.user) return;
+  const id = 'tm-' + jenis;
+  let kartu = document.getElementById(id);
+  if (state.user.peran !== 'Admin') { if (kartu) kartu.remove(); return; }
+  if (!kartu) {
+    kartu = document.createElement('div');
+    kartu.id = id;
+    kartu.className = 'bg-white p-4 rounded-2xl border border-slate-100 shadow-sm';
+    kartu.innerHTML = '<label class="block text-xs font-extrabold text-slate-700 mb-2">Titimangsa piagam ' + (jenis === 'kebersihan' ? 'Lomba Kebersihan' : 'Tepat Waktu') + '</label>' +
+      '<div class="flex gap-2"><input type="text" maxlength="80" placeholder="Contoh: Purwakarta, 31 Desember 2026" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">' +
+      '<button type="button" onclick="simpanTitimangsa(\'' + jenis + '\')" class="bg-emerald-600 text-white font-bold text-xs px-4 rounded-xl">Simpan</button></div>' +
+      '<p class="text-[11px] text-slate-400 font-semibold mt-1">Bila dikosongkan, mengikuti titimangsa piagam Teladan.</p>';
+    document.getElementById('lomba-isi-' + jenis).appendChild(kartu);
+  }
+  const isian = kartu.querySelector('input');
+  google.script.run
+    .withSuccessHandler(function(res) { if (document.activeElement !== isian) isian.value = res.teks || ''; })
+    .withFailureHandler(function(err) { tampilkanNotif('Gagal memuat titimangsa: ' + err.message, 'warning'); })
+    .dapatkanTitimangsaLomba(state.user.token, state.user.peran, jenis);
+}
+
+function simpanTitimangsa(jenis) {
+  const teks = document.querySelector('#tm-' + jenis + ' input').value;
+  google.script.run
+    .withSuccessHandler(function(res) { tampilkanNotif(res.pesan, 'success'); })
+    .withFailureHandler(function(err) { tampilkanNotif('Gagal menyimpan: ' + err.message, 'error'); })
+    .simpanTitimangsaLomba(state.user.token, state.user.peran, jenis, teks);
 }
 
 function muatTepatWaktu() {
