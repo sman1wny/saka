@@ -561,6 +561,56 @@ html #main-app header{-webkit-backdrop-filter:none;backdrop-filter:none;backgrou
 .backdrop-blur-sm,.backdrop-blur-md{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9) !important}
 </style>
+<style id="p360-css">
+.p360{display:flex;flex-direction:column;gap:.85rem;color:#0f172a;font-size:12px}
+.p360 *{box-sizing:border-box}
+.p360-hero{display:flex;align-items:center;gap:.9rem;padding:1rem 1.1rem;border-radius:1.1rem;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff}
+.p360-skor{flex:0 0 auto;min-width:4.2rem;text-align:center}
+.p360-skor b{display:block;font-size:2rem;line-height:1;font-weight:900}
+.p360-skor span{font-size:9px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;font-weight:700}
+.p360-hero-nama{font-weight:800;font-size:14px;line-height:1.25;word-break:break-word}
+.p360-hero-sub{font-size:10.5px;opacity:.8;font-weight:600;margin-top:2px}
+.p360-lencana{display:inline-block;margin-top:.4rem;padding:.15rem .6rem;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.03em}
+.p360-grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+@media(min-width:520px){.p360-grid4{grid-template-columns:repeat(4,1fr)}}
+.p360-ubin{padding:.75rem .8rem;border:1px solid #e2e8f0;border-radius:.9rem;background:#fff}
+.p360-ubin small{display:block;font-size:9.5px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em}
+.p360-ubin b{display:block;font-size:1.35rem;font-weight:900;margin-top:.15rem;line-height:1.1}
+.p360-ubin em{display:block;font-style:normal;font-size:10px;font-weight:600;color:#64748b;margin-top:.1rem}
+.p360-kartu{padding:.9rem 1rem;border:1px solid #e2e8f0;border-radius:1rem;background:#fff;break-inside:avoid}
+.p360-kartu h4{margin:0 0 .65rem;font-size:10.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#475569}
+.p360-bar{display:flex;height:.8rem;border-radius:999px;overflow:hidden;background:#f1f5f9}
+.p360-bar i{display:block;height:100%}
+.p360-legenda{display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin-top:.55rem;font-size:10.5px;font-weight:700;color:#475569}
+.p360-legenda span:before{content:"";display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.3rem;background:var(--c)}
+.p360-tren{display:flex;align-items:flex-end;gap:.55rem;height:7.5rem;padding-top:.3rem;overflow-x:auto}
+.p360-kol{flex:1 0 2.6rem;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.p360-batang{display:flex;align-items:flex-end;gap:3px;flex:1;width:100%;justify-content:center}
+.p360-batang i{display:block;width:42%;max-width:1.1rem;border-radius:4px 4px 0 0;min-height:2px}
+.p360-kol small{font-size:9.5px;font-weight:800;color:#64748b;margin-top:.3rem}
+.p360-daftar{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.35rem}
+.p360-daftar li{display:flex;justify-content:space-between;gap:.6rem;font-weight:600;color:#334155}
+.p360-daftar li b{flex:0 0 auto;font-weight:800}
+.p360-dua{display:grid;grid-template-columns:1fr;gap:.85rem}
+@media(min-width:520px){.p360-dua{grid-template-columns:1fr 1fr}}
+.p360-info{display:flex;flex-direction:column;gap:.45rem}
+.p360-info div{display:flex;gap:.55rem;align-items:flex-start;padding:.55rem .7rem;border-radius:.7rem;font-weight:600;line-height:1.4}
+.p360-info .baik{background:#ecfdf5;color:#065f46}.p360-info .biasa{background:#f1f5f9;color:#334155}.p360-info .waspada{background:#fffbeb;color:#92400e}.p360-info .perhatian{background:#fef2f2;color:#991b1b}
+.p360-kosong{color:#94a3b8;font-style:italic;font-weight:600}
+.p360-cetak-kop{display:none}
+.p360-tombol{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:.7rem;border:1px solid #cbd5e1;background:#fff;font-size:11px;font-weight:800;color:#334155;cursor:pointer}
+.p360-tombol:active{transform:scale(.97)}
+@media print{
+  .p360-sembunyi,.p360-tanpa-cetak{display:none!important}
+  .p360-cetak-kop{display:block!important;text-align:center;border-bottom:2px solid #0f172a;padding-bottom:.5rem;margin-bottom:.5rem}
+  .p360-cetak-kop b{display:block;font-size:14px}.p360-cetak-kop span{font-size:11px}
+  .p360-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p360-bar i,.p360-batang i,.p360-lencana{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p360-modal-kotak{position:static!important;box-shadow:none!important;max-height:none!important;overflow:visible!important}
+  #modal-profil360{position:static!important;background:#fff!important;padding:0!important;display:block!important;overflow:visible!important}
+}
+</style>
+
 </head>
 
 <body class="text-slate-800 min-h-screen flex flex-col relative bg-slate-50/50">
@@ -1524,6 +1574,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
                 </button>
               </div>
             </div>
+            <div id="profil360-saya" class="w-full space-y-3"></div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200/60 shadow-sm w-full">
               <div id="profil-saya-loader" class="flex flex-col items-center justify-center py-10 space-y-3">
                 <div class="garis-muat" style="width:12rem"></div>
@@ -2872,6 +2923,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
   <nav id="nav-bawah" class="md:hidden fixed bottom-0 left-0 right-0 z-40">
     <span class="nb-sp hidden" data-s="l" data-n="1"></span><span class="nb-sp hidden" data-s="l" data-n="2"></span>
     <button onclick="gantiTab('dashboard')" id="btn-m-dashboard" class="nb" aria-label="Beranda"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-dashboard"></span></div></button>
+    <button onclick="gantiTab('kebersihan')" id="btn-m-lomba-nb" class="nb hidden" aria-label="Lomba"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-ekskul"></span></div></button>
     <button onclick="gantiTab('prestasi')" id="btn-m-prestasi" class="nb hidden" aria-label="Prestasi"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-prestasi"></span></div></button>
     <button onclick="gantiTab('input-poin')" id="btn-m-input-poin" class="nb" aria-label="Catat poin"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-nilai"></span></div></button>
     <div class="nb-tengah">
@@ -2958,6 +3010,23 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
   </div>
 
   <!-- MODAL DETAIL SISWA & EDIT BIODATA -->
+  <!-- MODAL PROFIL KARAKTER 360° (staf) -->
+  <div id="modal-profil360" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="p360-modal-kotak bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden border border-slate-100 my-8">
+      <div class="p360-tanpa-cetak bg-gradient-to-r from-indigo-900 to-slate-900 text-white px-6 py-4 flex justify-between items-center gap-3">
+        <div class="min-w-0">
+          <h3 class="font-bold text-sm uppercase tracking-wider">Profil Karakter 360°</h3>
+          <p class="text-[10px] text-slate-300 font-medium mt-0.5 truncate"><span id="profil360-judul"></span> &bull; <span id="profil360-sub"></span></p>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button type="button" onclick="cetakProfil360('profil360-isi')" class="text-white bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg text-xs font-bold transition">Cetak / PDF</button>
+          <button type="button" onclick="tutupProfil360()" class="text-slate-300 hover:text-white bg-white/10 p-1.5 rounded-lg transition" aria-label="Tutup"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div id="profil360-isi" class="p-5 max-h-[75vh] overflow-y-auto no-scrollbar" style="background:#f8fafc"></div>
+    </div>
+  </div>
+
   <div id="modal-detail-siswa"
     class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div
@@ -3023,6 +3092,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
 
           <!-- Biodata View Screen -->
           <div id="biodata-view-screen" class="space-y-4">
+            <button type="button" id="btn-buka-360" class="hidden w-full items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-black text-white transition active:scale-[.98]" style="background:linear-gradient(135deg,#1976d2,#00934c)">Lihat Profil Karakter 360°</button>
             <div class="pf-baris">
               <div id="view-pasfoto" class="pf-kotak"><i data-lucide="user" class="w-8 h-8"></i></div>
               <div class="min-w-0">
@@ -8349,11 +8419,18 @@ function gantiTab(tabId) {
     }
   });
 
+  // Akun Siswa: Lomba tampil langsung di bottom bar (bukan di lembar Akses)
+  const adalahSiswa = !!(state.user && state.user.peran === 'Siswa');
+  const nbLomba = document.getElementById('btn-m-lomba-nb');
+  if (nbLomba) nbLomba.className = (tabId === 'kebersihan' ? 'nb nb-aktif' : 'nb') + (adalahSiswa ? '' : ' hidden');
+  const tileLomba = document.getElementById('btn-m-kebersihan');
+  if (tileLomba) tileLomba.classList.toggle('hidden', adalahSiswa);
+
   // Sorot tombol "Akses" di bottom bar utama bila tab yang sedang aktif ada di dalam lembar
   const btnAkses = document.getElementById('btn-m-akses');
   const aksesIconBox = document.getElementById('akses-icon-box');
   if (btnAkses) {
-    const aksesAktif = tabDiSheetAkses.indexOf(tabId) !== -1;
+    const aksesAktif = tabDiSheetAkses.indexOf(tabId) !== -1 && !(adalahSiswa && tabId === 'kebersihan');
     btnAkses.classList.toggle("aktif", aksesAktif);
     if (aksesIconBox) {
       
@@ -8731,6 +8808,14 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
             document.getElementById('view-catatan-khusus').textContent = res.biodata.catatanKhusus || 'Tidak ada catatan perkembangan khusus.';
             
             isiInfoDanPanelStatusSiswa(res.biodata);
+
+            // Tombol Profil Karakter 360° (staf saja; siswa melihatnya langsung di tab Profil)
+            const btn360 = document.getElementById('btn-buka-360');
+            if (btn360) {
+              const bolehLihat360 = state.user.peran !== 'Siswa';
+              btn360.style.display = bolehLihat360 ? 'flex' : 'none';
+              btn360.onclick = function() { bukaProfil360(nis, nama, kelas); };
+            }
 
             // Prepare Edit Form
             document.getElementById('edit-nis').value = res.biodata.nis;
@@ -12262,7 +12347,7 @@ function kbsRiwayat(d) {
   }
 
   function seimbangkanNav() {
-    var kiri = ['btn-m-dashboard', 'btn-m-prestasi', 'btn-m-input-poin'], kanan = ['btn-m-pelanggaran', 'btn-m-log', 'btn-m-siswa'];
+    var kiri = ['btn-m-dashboard', 'btn-m-lomba-nb', 'btn-m-prestasi', 'btn-m-input-poin'], kanan = ['btn-m-pelanggaran', 'btn-m-log', 'btn-m-siswa'];
     var hitung = function (a) { return a.filter(function (i) { var e = $(i); return e && !e.classList.contains('hidden'); }).length; };
     var d = hitung(kiri) - hitung(kanan);
     var sp = document.querySelectorAll('#nav-bawah .nb-sp');
@@ -12300,7 +12385,7 @@ function kbsRiwayat(d) {
     if (jSiswa && typeof muatProfilSaya === 'function') muatProfilSaya();
     if (tabId === 'prestasi' || tabId === 'pelanggaran') renderRiwayatSiswa();
     var fab = $('btn-m-akses');
-    if (fab) fab.classList.toggle('aktif', ['kalender', 'absensi', 'piket', 'kebersihan', 'siswa', 'panduan', 'laporan'].indexOf(tabId) !== -1);
+    if (fab) fab.classList.toggle('aktif', ['kalender', 'absensi', 'piket', 'kebersihan', 'pengaturan', 'panduan', 'laporan'].indexOf(tabId) !== -1 && !(tabId === 'kebersihan' && typeof state !== 'undefined' && state.user && state.user.peran === 'Siswa'));
     seimbangkanNav(); renderUbin(); isiTanggal();
   };
 
@@ -12819,6 +12904,178 @@ document.addEventListener('click', e => {
   } else if (x === 'hapus' && confirm('Hapus kegiatan ini?')) { el.disabled = true; kpKirim('hapusKegiatanKalender', kpEl('kp-id').value); }
 });
 </script>
+<script id="p360-js">
+// ===== PROFIL KARAKTER 360° =====
+(function () {
+  var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  var esc = function (t) { return (typeof escapeHtml === 'function') ? escapeHtml(String(t == null ? '' : t)) : String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var labelBulan = function (k) { var p = String(k).split('-'); return (BLN[Number(p[1]) - 1] || p[1]) + (p[0] ? " '" + p[0].slice(2) : ''); };
+  var jml = function (o) { return (o.H || 0) + (o.I || 0) + (o.S || 0) + (o.A || 0); };
+
+  function lencanaDari(total) {
+    var a = (typeof getAmbangLencana === 'function') ? getAmbangLencana() : { teladan: 130, duta: 105, standar: 80 };
+    if (total >= a.teladan) return { nama: 'Teladan', fg: '#854d0e', bg: '#fde68a' };
+    if (total >= a.duta) return { nama: 'Duta', fg: '#065f46', bg: '#a7f3d0' };
+    if (total >= a.standar) return { nama: 'Standar', fg: '#1e3a8a', bg: '#bfdbfe' };
+    return { nama: 'Kritis', fg: '#991b1b', bg: '#fecaca', batas: a.standar };
+  }
+
+  function catatanOtomatis(res) {
+    var s = res.siswa, a = res.absensi.semester, p = res.poin, pk = res.piket.semester, out = [];
+    var tot = jml(a), pct = tot ? Math.round(a.H / tot * 100) : null;
+    if (pct !== null) {
+      if (pct >= 95) out.push(['baik', 'Kehadiran sangat baik (' + pct + '% hadir semester ini).']);
+      else if (pct >= 85) out.push(['biasa', 'Kehadiran cukup baik (' + pct + '% hadir semester ini).']);
+      else out.push(['waspada', 'Kehadiran perlu ditingkatkan (' + pct + '% hadir semester ini).']);
+    } else out.push(['biasa', 'Belum ada data absensi semester ini.']);
+    if (a.A > 0) out.push([a.A >= 3 ? 'perhatian' : 'waspada', 'Tercatat ' + a.A + ' hari alpa (tanpa keterangan).']);
+    if (p.terlambat >= 3) out.push(['waspada', 'Terlambat ' + p.terlambat + ' kali semester ini; perlu pendampingan.']);
+    else if (p.terlambat > 0) out.push(['biasa', 'Terlambat ' + p.terlambat + ' kali semester ini.']);
+    if (p.pelanggaranJumlah === 0) out.push(['baik', 'Belum ada catatan pelanggaran semester ini.']);
+    if (p.prestasiJumlah > 0) out.push(['baik', p.prestasiJumlah + ' catatan prestasi (+' + p.prestasiPoin + ' poin).']);
+    if (pk.tidak > 0) out.push(['waspada', 'Tidak menyelesaikan piket ' + pk.tidak + ' kali.']);
+    else if (pk.selesai > 0) out.push(['baik', 'Menyelesaikan piket ' + pk.selesai + ' kali tanpa catatan tertinggal.']);
+    var l = lencanaDari(s.total);
+    if (l.nama === 'Kritis') out.push(['perhatian', 'Poin karakter (' + s.total + ') di bawah batas Standar (' + l.batas + '); perlu pembinaan.']);
+    return out;
+  }
+
+  window.profil360Html = function (res) {
+    var s = res.siswa, A = res.absensi, p = res.poin, pk = res.piket, l = lencanaDari(s.total);
+    var sm = A.semester, tot = jml(sm), pct = tot ? Math.round(sm.H / tot * 100) : null;
+    var peng = (window.state && state.pengaturanSekolah) || {};
+    var h = '<div class="p360">';
+    h += '<div class="p360-cetak-kop"><b>' + esc(peng.namaSekolah || 'SMA Negeri 1 Wanayasa') + '</b><span>Profil Karakter 360° • ' + esc(res.semesterAktif || '') + ' • dicetak ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + '</span></div>';
+
+    h += '<div class="p360-hero"><div class="p360-skor"><b>' + esc(s.total) + '</b><span>Poin karakter</span></div>' +
+      '<div style="min-width:0"><div class="p360-hero-nama">' + esc(s.nama) + '</div>' +
+      '<div class="p360-hero-sub">NIS ' + esc(s.nis) + ' • Kelas ' + esc(s.kelas) + (s.status && s.status !== 'Aktif' ? ' • ' + esc(s.status) : '') + '</div>' +
+      '<span class="p360-lencana" style="background:' + l.bg + ';color:' + l.fg + '">Lencana ' + l.nama + '</span></div></div>';
+
+    h += '<div class="p360-grid4">' +
+      '<div class="p360-ubin"><small>Kehadiran</small><b style="color:#047857">' + (pct === null ? '-' : pct + '%') + '</b><em>' + (tot ? sm.H + ' dari ' + tot + ' hari' : 'belum ada data') + '</em></div>' +
+      '<div class="p360-ubin"><small>Terlambat</small><b style="color:' + (p.terlambat >= 3 ? '#b45309' : '#0f172a') + '">' + p.terlambat + '×</b><em>semester ini</em></div>' +
+      '<div class="p360-ubin"><small>Prestasi</small><b style="color:#047857">+' + p.prestasiPoin + '</b><em>' + p.prestasiJumlah + ' catatan</em></div>' +
+      '<div class="p360-ubin"><small>Pelanggaran</small><b style="color:#be123c">-' + p.pelanggaranPoin + '</b><em>' + p.pelanggaranJumlah + ' catatan</em></div></div>';
+
+    var info = catatanOtomatis(res);
+    h += '<div class="p360-kartu"><h4>Ringkasan otomatis</h4><div class="p360-info">' +
+      info.map(function (i) { return '<div class="' + i[0] + '"><span>' + ({ baik: '✔', biasa: '•', waspada: '!', perhatian: '⚠' }[i[0]]) + '</span><span>' + esc(i[1]) + '</span></div>'; }).join('') + '</div></div>';
+
+    // Kehadiran
+    var w = function (n) { return tot ? (n / tot * 100).toFixed(1) + '%' : '0'; };
+    h += '<div class="p360-kartu"><h4>Kehadiran semester ini</h4>';
+    if (tot) {
+      h += '<div class="p360-bar"><i style="width:' + w(sm.H) + ';background:#10b981"></i><i style="width:' + w(sm.S) + ';background:#f59e0b"></i><i style="width:' + w(sm.I) + ';background:#38bdf8"></i><i style="width:' + w(sm.A) + ';background:#f43f5e"></i></div>' +
+        '<div class="p360-legenda"><span style="--c:#10b981">Hadir ' + sm.H + '</span><span style="--c:#f59e0b">Sakit ' + sm.S + '</span><span style="--c:#38bdf8">Izin ' + sm.I + '</span><span style="--c:#f43f5e">Alpa ' + sm.A + '</span></div>';
+      var allTot = jml(A.semua);
+      if (allTot > tot) h += '<p style="margin:.6rem 0 0;font-size:10.5px;color:#64748b;font-weight:600">Seluruh riwayat: ' + Math.round(A.semua.H / allTot * 100) + '% hadir dari ' + allTot + ' hari tercatat.</p>';
+    } else h += '<p class="p360-kosong" style="margin:0">Belum ada data absensi semester ini.</p>';
+    h += '</div>';
+
+    // Tren poin bulanan
+    var bulan = Object.keys(res.bulananPoin || {}).sort();
+    h += '<div class="p360-kartu"><h4>Tren poin per bulan</h4>';
+    if (bulan.length) {
+      var mx = 1;
+      bulan.forEach(function (b) { mx = Math.max(mx, res.bulananPoin[b].prestasi, res.bulananPoin[b].pelanggaran); });
+      h += '<div class="p360-tren">' + bulan.map(function (b) {
+        var d = res.bulananPoin[b];
+        return '<div class="p360-kol" title="' + labelBulan(b) + ': +' + d.prestasi + ' / -' + d.pelanggaran + '"><div class="p360-batang">' +
+          '<i style="height:' + Math.round(d.prestasi / mx * 100) + '%;background:#10b981"></i>' +
+          '<i style="height:' + Math.round(d.pelanggaran / mx * 100) + '%;background:#f43f5e"></i></div><small>' + labelBulan(b) + '</small></div>';
+      }).join('') + '</div><div class="p360-legenda"><span style="--c:#10b981">Poin prestasi</span><span style="--c:#f43f5e">Poin pelanggaran</span></div>';
+    } else h += '<p class="p360-kosong" style="margin:0">Belum ada catatan poin semester ini.</p>';
+    h += '</div>';
+
+    // Catatan terbanyak
+    var daftar = function (arr, warna) {
+      return arr && arr.length ? '<ul class="p360-daftar">' + arr.map(function (x) { return '<li><span>' + esc(x.aktivitas) + '</span><b style="color:' + warna + '">' + x.jumlah + '×</b></li>'; }).join('') + '</ul>' : '<p class="p360-kosong" style="margin:0">Belum ada.</p>';
+    };
+    h += '<div class="p360-dua"><div class="p360-kartu"><h4>Prestasi terbanyak</h4>' + daftar(res.prestasiTerbanyak, '#047857') + '</div>' +
+      '<div class="p360-kartu"><h4>Pelanggaran terbanyak</h4>' + daftar(res.pelanggaranTerbanyak, '#be123c') + '</div></div>';
+
+    // Piket & piagam
+    h += '<div class="p360-dua"><div class="p360-kartu"><h4>Piket kelas</h4>' +
+      ((pk.semester.selesai + pk.semester.tidak) ? '<ul class="p360-daftar"><li><span>Selesai</span><b style="color:#047857">' + pk.semester.selesai + '×</b></li><li><span>Tidak selesai</span><b style="color:' + (pk.semester.tidak ? '#be123c' : '#64748b') + '">' + pk.semester.tidak + '×</b></li></ul>' : '<p class="p360-kosong" style="margin:0">Belum ada giliran piket tercatat semester ini.</p>') + '</div>' +
+      '<div class="p360-kartu"><h4>Piagam</h4>' +
+      ((res.piagam || []).length ? '<ul class="p360-daftar">' + res.piagam.map(function (g) { return '<li><span>' + esc(g.semester) + '</span><b style="color:' + (String(g.status).toLowerCase() === 'aktif' ? '#047857' : '#be123c') + '">' + esc(g.status) + '</b></li>'; }).join('') + '</ul>' : '<p class="p360-kosong" style="margin:0">Belum ada piagam diterbitkan.</p>') + '</div></div>';
+
+    h += '</div>';
+    return h;
+  };
+
+  function ambil(nis, selesai, gagal) {
+    google.script.run
+      .withSuccessHandler(function (res) { if (res && res.sukses) selesai(res); else gagal((res && res.pesan) || 'Gagal memuat profil 360°.'); })
+      .withFailureHandler(function (err) { gagal((err && err.message) || 'Koneksi gagal.'); })
+      .dapatkanProfil360(state.user.token, state.user.peran, String(nis));
+  }
+
+  // ---- Cetak: sembunyikan semua elemen selain wadah yang dicetak ----
+  window.cetakProfil360 = function (idWadah) {
+    var el = document.getElementById(idWadah);
+    if (!el) return;
+    var disembunyikan = [], n = el;
+    while (n && n !== document.body) {
+      var induk = n.parentNode;
+      if (!induk) break;
+      Array.prototype.forEach.call(induk.children, function (sib) {
+        if (sib !== n && sib.tagName !== 'SCRIPT' && sib.tagName !== 'STYLE') { sib.classList.add('p360-sembunyi'); disembunyikan.push(sib); }
+      });
+      n = induk;
+    }
+    var bersih = function () { disembunyikan.forEach(function (x) { x.classList.remove('p360-sembunyi'); }); window.removeEventListener('afterprint', bersih); };
+    window.addEventListener('afterprint', bersih);
+    setTimeout(function () { window.print(); }, 80);
+  };
+
+  // ---- Modal (staf) ----
+  window.bukaProfil360 = function (nis, nama, kelas) {
+    var m = document.getElementById('modal-profil360'), isi = document.getElementById('profil360-isi');
+    if (!m || !isi) return;
+    m.classList.remove('hidden');
+    safeSetText('profil360-judul', nama || 'Profil Karakter 360°');
+    safeSetText('profil360-sub', 'NIS ' + nis + (kelas ? ' • Kelas ' + kelas : ''));
+    isi.innerHTML = '<div style="padding:2.5rem 0;text-align:center"><div class="garis-muat" style="width:12rem;margin:0 auto"></div><p style="margin-top:.75rem;font-size:12px;font-weight:700;color:#94a3b8">Menyusun profil karakter...</p></div>';
+    ambil(nis, function (res) { isi.innerHTML = window.profil360Html(res); }, function (pesan) {
+      isi.innerHTML = '<p class="p360-kosong" style="padding:2rem 0;text-align:center">' + esc(pesan) + '</p>';
+    });
+  };
+  window.tutupProfil360 = function () { var m = document.getElementById('modal-profil360'); if (m) m.classList.add('hidden'); };
+
+  // ---- Inline (akun Siswa, di tab Profil) ----
+  window.muatProfil360Saya = function (paksa) {
+    if (!window.state || !state.user || state.user.peran !== 'Siswa') return;
+    var w = document.getElementById('profil360-saya');
+    if (!w) return;
+    var nis = String(state.user.username);
+    var cache = window.__profil360Cache;
+    if (!paksa && cache && cache.nis === nis && Date.now() - cache.t < 300000) { w.innerHTML = tombolCetak() + window.profil360Html(cache.res); return; }
+    w.innerHTML = '<div class="p360-kartu" style="text-align:center;padding:1.5rem"><div class="garis-muat" style="width:12rem;margin:0 auto"></div><p style="margin-top:.75rem;font-size:12px;font-weight:700;color:#94a3b8">Menyusun profil karakter...</p></div>';
+    ambil(nis, function (res) {
+      window.__profil360Cache = { nis: nis, res: res, t: Date.now() };
+      w.innerHTML = tombolCetak() + window.profil360Html(res);
+    }, function (pesan) { w.innerHTML = '<div class="p360-kartu"><p class="p360-kosong" style="margin:0">' + esc(pesan) + '</p></div>'; });
+  };
+  function tombolCetak() {
+    return '<div class="p360-tanpa-cetak" style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.1rem">' +
+      '<h3 style="margin:0;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#334155">Profil Karakter 360°</h3>' +
+      '<button type="button" class="p360-tombol" onclick="cetakProfil360(\'profil360-saya\')">Cetak / PDF</button></div>';
+  }
+
+  // Muat otomatis saat tab Profil siswa dibuka
+  var asli = window.muatProfilSaya;
+  if (typeof asli === 'function') {
+    window.muatProfilSaya = function (paksa) {
+      var r = asli.apply(this, arguments);
+      try { window.muatProfil360Saya(paksa); } catch (e) { console.error(e); }
+      return r;
+    };
+  }
+})();
+</script>
+
 </body>
 
 </html>
