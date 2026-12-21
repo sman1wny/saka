@@ -597,7 +597,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
 .p360-info div{display:flex;gap:.55rem;align-items:flex-start;padding:.55rem .7rem;border-radius:.7rem;font-weight:600;line-height:1.4}
 .p360-info .baik{background:#ecfdf5;color:#065f46}.p360-info .biasa{background:#f1f5f9;color:#334155}.p360-info .waspada{background:#fffbeb;color:#92400e}.p360-info .perhatian{background:#fef2f2;color:#991b1b}
 .p360-dua.p360-sejajar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:.5rem}
-.p360-riwayat li{flex-wrap:wrap;justify-content:flex-start;gap:0 .4rem;break-inside:avoid;padding-bottom:.2rem;border-bottom:1px solid #f1f5f9}.p360-riwayat small{flex:0 0 100%;color:#64748b}.p360-riwayat span{flex:1;min-width:0;overflow-wrap:anywhere}
+.p360-riwayat li{flex-wrap:wrap;justify-content:flex-start;gap:0 .4rem;break-inside:avoid;padding-bottom:.2rem;border-bottom:1px solid #f1f5f9}.p360-riwayat small{flex:0 0 100%;color:#64748b}.p360-riwayat em{font-style:normal;color:#64748b;white-space:nowrap}.p360-riwayat span{flex:1;min-width:0;overflow-wrap:anywhere}
 .p360-kosong{color:#94a3b8;font-style:italic;font-weight:600}
 .p360-cetak-kop{display:none}
 #modal-profil360{padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px));overflow:hidden}
@@ -13029,10 +13029,45 @@ document.addEventListener('click', e => {
     h += '</div>';
 
     // Semua catatan prestasi & pelanggaran
+    // Catatan sejenis digabung: jumlah, total poin, dan tanggal diringkas per bulan.
+    var namaBulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    var ringkasTanggal = function (daftarUrut) {
+      var bln = {};
+      daftarUrut.slice().sort().forEach(function (u) {
+        var k = u.slice(0, 7), h2 = Number(u.slice(8, 10));
+        if (!bln[k]) bln[k] = [];
+        if (bln[k].indexOf(h2) === -1) bln[k].push(h2);
+      });
+      return Object.keys(bln).map(function (k) {
+        var t = bln[k], bagian = [];
+        for (var i = 0; i < t.length; i++) {
+          var j = i;
+          while (j + 1 < t.length && t[j + 1] === t[j] + 1) j++;
+          if (j - i >= 2) bagian.push(t[i] + '–' + t[j]);
+          else { bagian.push(t[i]); if (j > i) bagian.push(t[j]); }
+          i = j;
+        }
+        return namaBulan[Number(k.slice(5, 7)) - 1] + ': ' + bagian.join(', ');
+      }).join(' · ');
+    };
+    var gabung = function (arr) {
+      var peta = {};
+      arr.forEach(function (x) {
+        var g = peta['$' + x.aktivitas] || (peta['$' + x.aktivitas] = { aktivitas: x.aktivitas, jumlah: 0, poin: 0, urut: [], lain: [] });
+        g.jumlah++; g.poin += Number(x.poin) || 0;
+        if (x.urut) g.urut.push(x.urut); else if (x.tanggal) g.lain.push(x.tanggal);
+      });
+      // Yang jarang (mis. lomba) di atas, yang rutin di bawah.
+      return Object.keys(peta).map(function (k) { return peta[k]; })
+        .sort(function (a, b) { return a.jumlah - b.jumlah || b.poin - a.poin; });
+    };
     var daftarSemua = function (judul, arr, warna, tanda) {
       var isi = !res.riwayat ? '<p class="p360-kosong" style="margin:0">Perbarui Apps Script (Profil360) untuk menampilkan daftar lengkap.</p>'
         : !arr.length ? '<p class="p360-kosong" style="margin:0">Belum ada.</p>'
-        : '<ul class="p360-daftar p360-riwayat">' + arr.map(function (x) { return '<li><small>' + esc(x.tanggal) + '</small><span>' + esc(x.aktivitas) + '</span><b style="color:' + warna + '">' + tanda + x.poin + '</b></li>'; }).join('') + '</ul>';
+        : '<ul class="p360-daftar p360-riwayat">' + gabung(arr).map(function (g) {
+          var tgl = [ringkasTanggal(g.urut)].concat(g.lain).filter(Boolean).join(' · ');
+          return '<li><span>' + esc(g.aktivitas) + ' <em>' + g.jumlah + '×</em></span><b style="color:' + warna + '">' + tanda + g.poin + '</b><small>' + esc(tgl) + '</small></li>';
+        }).join('') + '</ul>';
       return '<div class="p360-kartu p360-panjang"><h4>' + judul + (res.riwayat ? ' (' + arr.length + ')' : '') + '</h4>' + isi + '</div>';
     };
     var rw = res.riwayat || { prestasi: [], pelanggaran: [] };
