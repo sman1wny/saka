@@ -6584,7 +6584,10 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           if (opsi && opsi.selesai) { opsi.selesai(err); return; }
           tampilkanNotif("Gagal merender piagam: " + err.message, "error");
         });
-      }, 350));
+      }, 350)).catch(function(err) {
+        tampilkanLoading(false);
+        tampilkanNotif('Gagal membuat piagam: ' + ((err && err.message) || 'terjadi kesalahan.'), 'error');
+      });
     }
 
     function filterSiswaPerKelas() {
@@ -12919,6 +12922,7 @@ function kbsRiwayat(d) {
   bungkus('eksporTabelKeWord', ['docx']);
   bungkus('eksporTabelKeExcel', ['xlsx']);
   bungkus('generatePdfPiagam', ['h2c', 'pdf', 'qr']);
+  bungkus('cetakPiagamLomba', ['h2c', 'pdf', 'qr']);
   bungkus('unduhSemuaPiagamTeladan', ['h2c', 'pdf', 'qr']);
 
   // ---- Foto bukti: mulai diunduh saat kursor/jari menyentuh tombolnya, sebelum diklik ----
