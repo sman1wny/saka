@@ -711,7 +711,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         <button onclick="gantiTab('absensi')" id="btn-tab-absensi" title="Absen Kelas" class="sb-item hidden"><span class="ik ik-absen_mapel"></span><span id="tab-absensi-text" class="sb-label sb-teks truncate">Absen Kelas</span></button>
         <button onclick="gantiTab('piket')" id="btn-tab-piket" title="Piket Kelas" class="sb-item hidden"><span class="ik ik-jadwal"></span><span id="tab-piket-text" class="sb-label sb-teks truncate">Piket Kelas</span></button>
         <button onclick="gantiTab('kalender')" id="btn-tab-kalender" title="Kalender Pendidikan" class="sb-item"><span class="ik ik-kalender"></span><span class="sb-label sb-teks truncate">Kalender</span></button>
-        <button onclick="gantiTab('kebersihan')" id="btn-tab-kebersihan" title="Lomba Kebersihan" class="sb-item"><span class="ik ik-ekskul"></span><span class="sb-label sb-teks truncate">Lomba Kebersihan</span></button>
+        <button onclick="gantiTab('kebersihan')" id="btn-tab-kebersihan" title="Lomba" class="sb-item"><span class="ik ik-ekskul"></span><span class="sb-label sb-teks truncate">Lomba</span></button>
         <button onclick="gantiTab('siswa')" id="btn-tab-siswa" title="Siswa" class="sb-item"><span class="ik ik-siswa"></span><span id="tab-siswa-text" class="sb-label sb-teks truncate">Siswa</span></button>
         <button onclick="gantiTab('prestasi')" id="btn-tab-prestasi" title="Prestasi" class="sb-item hidden"><span class="ik ik-prestasi"></span><span class="sb-label sb-teks truncate">Prestasi</span></button>
         <button onclick="gantiTab('pelanggaran')" id="btn-tab-pelanggaran" title="Pelanggaran" class="sb-item hidden"><span class="ik ik-pelanggaran"></span><span class="sb-label sb-teks truncate">Pelanggaran</span></button>
@@ -781,16 +781,33 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       <div id="app-panels" class="w-full">
 
         <section id="panel-kalender" class="hidden w-full"><div id="kp-isi"></div></section>
-        <!-- PANEL: LOMBA KEBERSIHAN KELAS -->
+        <!-- PANEL: LOMBA (Kebersihan & Tepat Waktu) -->
         <section id="panel-kebersihan" class="hidden space-y-5 w-full">
-          <div class="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <h2 class="font-extrabold text-slate-900 text-lg leading-tight">Lomba Kebersihan Kelas</h2>
-              <p class="text-xs text-slate-500 font-semibold mt-0.5">Dinilai berkala sepanjang bulan, juara diumumkan sebulan sekali.</p>
-            </div>
-            <input type="month" id="kbs-bulan" onchange="muatKebersihan()" class="hidden px-3 py-2.5 text-sm font-semibold bg-white border border-slate-200 rounded-xl">
+          <h2 class="font-extrabold text-slate-900 text-lg leading-tight">Lomba</h2>
+          <div class="flex gap-1 p-1 bg-white border border-slate-200 rounded-xl">
+            <button type="button" id="lomba-tab-kebersihan" onclick="pilihTabLomba('kebersihan')" class="flex-1 py-2 rounded-lg text-xs font-bold transition bg-emerald-600 text-white">Kebersihan</button>
+            <button type="button" id="lomba-tab-tepatwaktu" onclick="pilihTabLomba('tepatwaktu')" class="flex-1 py-2 rounded-lg text-xs font-bold transition text-slate-500">Tepat Waktu</button>
           </div>
-          <div id="kbs-isi" class="space-y-5"></div>
+          <div id="lomba-isi-kebersihan" class="space-y-5">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="font-extrabold text-slate-900 text-sm">Lomba Kebersihan Kelas</h3>
+                <p class="text-xs text-slate-500 font-semibold mt-0.5">Dinilai berkala sepanjang bulan, juara diumumkan sebulan sekali.</p>
+              </div>
+              <input type="month" id="kbs-bulan" onchange="muatKebersihan()" class="hidden px-3 py-2.5 text-sm font-semibold bg-white border border-slate-200 rounded-xl">
+            </div>
+            <div id="kbs-isi" class="space-y-5"></div>
+          </div>
+          <div id="lomba-isi-tepatwaktu" class="hidden space-y-5">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="font-extrabold text-slate-900 text-sm">Kampanye Tepat Waktu</h3>
+                <p class="text-xs text-slate-500 font-semibold mt-0.5">Kelas dengan kehadiran tepat waktu terbaik bulan ini.</p>
+              </div>
+              <input type="month" id="tw-bulan" onchange="muatTepatWaktu()" class="px-3 py-2.5 text-sm font-semibold bg-white border border-slate-200 rounded-xl">
+            </div>
+            <div id="tw-isi" class="space-y-5"></div>
+          </div>
         </section>
 
         <!-- PANEL 1: DASHBOARD -->
@@ -3713,7 +3730,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           <div style="display:flex;align-items:center;justify-content:center;margin-top:7px">
             <div style="width:110px;height:1.5px;background:linear-gradient(90deg,rgba(201,162,39,0),#C9A227)"></div>
             <div style="width:9px;height:9px;transform:rotate(45deg);background:#FFC72C;border:1.5px solid #C9A227;margin:0 10px"></div>
-            <p class="pg-serif" style="font-size:13.5px;font-weight:700;letter-spacing:0.3em;padding-left:0.3em;color:#0E7A46;text-transform:uppercase">Penghargaan Karakter Teladan</p>
+            <p class="pg-serif" style="font-size:13.5px;font-weight:700;letter-spacing:0.3em;padding-left:0.3em;color:#0E7A46;text-transform:uppercase" id="piagam-subjudul">Penghargaan Karakter Teladan</p>
             <div style="width:9px;height:9px;transform:rotate(45deg);background:#FFC72C;border:1.5px solid #C9A227;margin:0 10px"></div>
             <div style="width:110px;height:1.5px;background:linear-gradient(90deg,#C9A227,rgba(201,162,39,0))"></div>
           </div>
@@ -3735,7 +3752,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         </div>
 
         <!-- Uraian -->
-        <p style="padding:0 34px;font-size:16.5px;line-height:1.5;font-weight:600;color:#334155">
+        <p id="piagam-uraian" style="padding:0 34px;font-size:16.5px;line-height:1.5;font-weight:600;color:#334155">
           Atas kegigihan, keluhuran budi pekerti harian, kepatuhan terhadap norma positif sekolah, konsistensi
           kedisiplinan mandiri, serta kontribusi nyata dalam menebarkan keteladanan karakter di lingkungan
           sekolah, sehingga berhasil meraih apresiasi puncak
@@ -3772,7 +3789,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
               <circle cx="60" cy="60" r="33" fill="none" stroke="#FFE08A" stroke-width=".8" stroke-dasharray="2 2.5"/>
             </svg>
             <div style="position:absolute;left:0;top:0;width:120px;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:9px;color:#FFFFFF">
-              <span class="pg-sans" style="font-size:7.5px;font-weight:800;letter-spacing:0.18em;color:#FFE08A">TELADAN</span>
+              <span id="piagam-segel" class="pg-sans" style="font-size:7.5px;font-weight:800;letter-spacing:0.18em;color:#FFE08A">TELADAN</span>
               <span class="pg-serif" style="font-size:20px;line-height:1.1;font-weight:900;letter-spacing:0.06em">SAKA</span>
               <span class="pg-sans" style="font-size:7px;font-weight:700;letter-spacing:0.1em">SMANWAY</span>
             </div>
@@ -3859,7 +3876,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       const FUNGSI_BACA = /^(dapatkan|muat|get|ambil|cek|lihat)/i;
       const TANPA_CACHE = /^dapatkanDataAplikasi$/;
       // Tampilan baca-saja: langsung tampil dari cache, lalu diperbarui diam-diam di latar belakang.
-      const MODE_SWR = /^(dapatkanKalender|dapatkanDataKebersihan|dapatkanDaftarHariLibur|dapatkanRekapAbsensi|dapatkanStatusAbsensiHariIni|dapatkanStatusPiketHariIni|dapatkanPesan|dapatkanStatusSinkronOtomatis|dapatkanDaftarTahunSemesterAbsensi|dapatkanJadwalPiket|dapatkanDaftarTerlambatPresensi)$/;
+      const MODE_SWR = /^(dapatkanKalender|dapatkanDataKebersihan|dapatkanKampanyeTepatWaktu|dapatkanDaftarHariLibur|dapatkanRekapAbsensi|dapatkanStatusAbsensiHariIni|dapatkanStatusPiketHariIni|dapatkanPesan|dapatkanStatusSinkronOtomatis|dapatkanDaftarTahunSemesterAbsensi|dapatkanJadwalPiket|dapatkanDaftarTerlambatPresensi)$/;
       // Formulir isian (absen & piket harian): tidak diganti diam-diam saat sedang diisi, tetapi dipakai dari cache lebih lama (tanpa memuat ulang)
       const SEGAR_PANJANG = /^(dapatkanDaftarAbsensiHarian|dapatkanFormPiketHarian)$/;
       const SEGAR_PANJANG_MS = 90000;
@@ -6366,6 +6383,55 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       });
     }
 
+    // ===== PIAGAM JUARA LOMBA =====
+    let teksPiagamAsli = null;
+    function aturTeksPiagam(lomba) {
+      const sj = document.getElementById('piagam-subjudul');
+      const ur = document.getElementById('piagam-uraian');
+      if (!teksPiagamAsli) teksPiagamAsli = [sj.textContent, ur.innerHTML];
+      document.getElementById('piagam-segel').textContent = lomba ? 'JUARA' : 'TELADAN';
+      if (!lomba) { sj.textContent = teksPiagamAsli[0]; ur.innerHTML = teksPiagamAsli[1]; return; }
+      sj.textContent = 'Penghargaan Juara Lomba';
+      const atas = lomba.jenis === 'kebersihan'
+        ? 'Atas kekompakan, kepedulian, dan konsistensi seluruh warga kelas dalam menjaga kebersihan, kerapian, serta kenyamanan lingkungan belajar'
+        : 'Atas kekompakan, kedisiplinan, dan konsistensi seluruh warga kelas dalam membiasakan hadir tepat waktu di sekolah';
+      ur.innerHTML = atas + ', sehingga berhasil meraih predikat <b style="color:#0E7A46;font-weight:700">' +
+        (lomba.jenis === 'kebersihan' ? 'Juara Kelas Terbersih' : 'Juara Kelas Tepat Waktu') + '</b> pada ' +
+        escapeHtml(lomba.namaLomba) + ' bulan <b style="font-weight:700;color:#0F6FB5">' + escapeHtml(lomba.periode) + '</b>.';
+      document.getElementById('piagam-siswa-nis-kelas').textContent = (lomba.namaLomba + ' \u2022 ' + lomba.periode).toUpperCase();
+    }
+
+    function tombolPiagamLomba(jenis, bulan, daftarKelas) {
+      if (!state.user || state.user.peran !== 'Admin') return '';
+      return '<div class="flex flex-wrap gap-2 mt-3">' + daftarKelas.map(function(kelas) {
+        return '<button type="button" data-kelas="' + escapeHtml(kelas) + '" onclick="cetakPiagamLomba(\'' + jenis + '\',\'' + bulan + '\',this.dataset.kelas)" ' +
+          'class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl">Cetak Piagam' +
+          (daftarKelas.length > 1 ? ' ' + escapeHtml(kelas) : '') + '</button>';
+      }).join('') + '</div>';
+    }
+
+    function cetakPiagamLomba(jenis, bulan, kelas) {
+      tampilkanLoading(true);
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.sukses) {
+            tampilkanLoading(false);
+            tampilkanNotif((res && res.pesan) || 'Piagam gagal disiapkan.', 'error');
+            return;
+          }
+          document.getElementById('piagam-nomor-seri').textContent = 'NOMOR SERI: ' + res.nomorSeri;
+          lanjutkanRenderPiagam({ nama: 'Kelas ' + kelas, nis: '', kelas: kelas }, '', state.pengaturanSekolah || {}, res.kode, {
+            lomba: { jenis: jenis, namaLomba: res.namaLomba, periode: res.periode,
+              berkas: 'Piagam_Juara_' + jenis + '_' + kelas.replace(/\s+/g, '_') + '_' + bulan + '.pdf' }
+          });
+        })
+        .withFailureHandler(function(err) {
+          tampilkanLoading(false);
+          tampilkanNotif('Gagal terhubung ke server: ' + ((err && err.message) || 'koneksi bermasalah.'), 'error');
+        })
+        .daftarkanPiagamLomba(state.user.token, state.user.peran, jenis, bulan, kelas);
+    }
+
     function generatePdfPiagam(student, nisn) {
       const s = state.pengaturanSekolah || {};
       const parsedDate = parseTitimangsaDate(s.titimangsa);
@@ -6394,6 +6460,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
 
     function lanjutkanRenderPiagam(student, nisn, s, kodeVerifikasi, opsi) {
       // Map hidden template elements
+      aturTeksPiagam(null); // kembalikan teks Teladan bila sebelumnya mencetak piagam lomba
       document.getElementById('piagam-instansi-sekolah').textContent = (s.namaSekolah || 'SMA Negeri 1 Wanayasa').toUpperCase();
       document.getElementById('piagam-nama-siswa').textContent = student.nama;
       document.getElementById('piagam-siswa-nis-kelas').innerHTML = `NIS: ${escapeHtml(student.nis)} &nbsp;&bull;&nbsp; KELAS: ${escapeHtml(student.kelas)}`;
@@ -6455,6 +6522,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         } catch (e) { console.error('QR piagam gagal dibuat:', e); qrBlok.style.display = 'none'; selesai(); }
       });
 
+      if (opsi && opsi.lomba) aturTeksPiagam(opsi.lomba);
       const container = document.getElementById('piagam-container-hidden');
       
       // Push offscreen container to the active bounds temporarily for html2canvas capture
@@ -6507,8 +6575,8 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           if (opsi && opsi.selesai) { opsi.selesai(null, imgData); return; }
 
           // Initiate physical download
-          pdf.save(`Piagam_Teladan_SAKA_${student.nama.replace(/\s+/g, '_')}_${student.nis}.pdf`);
-          tampilkanNotif("Piagam Karakter Teladan (PDF A4) berhasil diunduh!", "success");
+          pdf.save(opsi && opsi.lomba ? opsi.lomba.berkas : `Piagam_Teladan_SAKA_${student.nama.replace(/\s+/g, '_')}_${student.nis}.pdf`);
+          tampilkanNotif(opsi && opsi.lomba ? "Piagam juara lomba berhasil diunduh!" : "Piagam Karakter Teladan (PDF A4) berhasil diunduh!", "success");
         }).catch(err => {
           fixUkurFont.remove();
           container.style.left = '-9999px';
@@ -8488,7 +8556,7 @@ function gantiTab(tabId) {
   if (tabId === 'kalender') muatKalender();
 
   if (tabId === 'kebersihan') {
-    muatKebersihan();
+    muatLomba();
   }
 
   if (tabId === 'laporan') {
@@ -11892,6 +11960,84 @@ function kbsHariIni() {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+// ===== MENU LOMBA: tab Kebersihan & Tepat Waktu =====
+let LOMBA_TAB = 'kebersihan';
+function muatLomba() { pilihTabLomba(LOMBA_TAB); }
+function pilihTabLomba(tab) {
+  LOMBA_TAB = tab;
+  ['kebersihan', 'tepatwaktu'].forEach(function(t) {
+    const aktif = t === tab;
+    document.getElementById('lomba-tab-' + t).className = 'flex-1 py-2 rounded-lg text-xs font-bold transition ' + (aktif ? 'bg-emerald-600 text-white' : 'text-slate-500');
+    document.getElementById('lomba-isi-' + t).classList.toggle('hidden', !aktif);
+  });
+  if (tab === 'tepatwaktu') muatTepatWaktu(); else muatKebersihan();
+}
+
+function muatTepatWaktu() {
+  const isi = document.getElementById('tw-isi');
+  const input = document.getElementById('tw-bulan');
+  if (!isi || !state.user) return;
+  if (!input.value) input.value = kbsHariIni().slice(0, 7);
+  const bulan = input.value;
+  isi.innerHTML = '<p class="text-center text-slate-400 text-xs py-10 animate-pulse">Memuat data tepat waktu...</p>';
+  google.script.run
+    .withSuccessHandler(function(res) { if (res.bulan === input.value) renderTepatWaktu(res); })
+    .withFailureHandler(function(err) { isi.innerHTML = '<p class="text-center text-rose-500 text-xs py-10">' + kbsEsc(err.message) + '</p>'; })
+    .dapatkanKampanyeTepatWaktu(state.user.token, state.user.peran, bulan);
+}
+
+function renderTepatWaktu(d) {
+  const kotak = 'bg-white p-5 rounded-2xl border border-slate-100 shadow-sm';
+  let h = '';
+  if (d.hasil) {
+    h += '<div class="rounded-2xl border p-5 bg-emerald-50 border-emerald-200 text-emerald-700"><p class="text-xs font-bold">Juara ' + kbsBulanLabel(d.bulan) + '</p>' +
+      '<p class="text-lg font-black">' + kbsEsc(d.hasil.juara.join(' & ')) + '</p><p class="text-xs font-semibold">' + d.hasil.persen + '% tepat waktu' +
+      (d.hasil.poin > 0 ? ' · +' + d.hasil.poin + ' poin tiap siswa' : '') + '</p>' + tombolPiagamLomba('tepatwaktu', d.bulan, d.hasil.juara) + '</div>';
+  }
+  h += '<div class="' + kotak + '"><h3 class="font-extrabold text-slate-900 text-sm">Peringkat ' + kbsBulanLabel(d.bulan) + (d.hasil ? '' : ' (sementara)') + '</h3>' +
+    (d.jumlahHari === null ? '' : '<p class="text-[11px] font-semibold text-slate-400 mb-2">Dari ' + d.jumlahHari + ' hari sekolah yang sudah dihitung.</p>');
+  let urut = 0;
+  h += d.peringkat.length ? d.peringkat.map(function(r, i) {
+    if (i === 0 || r.persen !== d.peringkat[i - 1].persen) urut = i + 1;
+    return '<div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100"><p class="text-xs font-bold text-slate-800">' + urut + '. ' + kbsEsc(r.kelas) + '</p>' +
+      '<p class="text-xs font-bold text-emerald-700">' + Number(r.persen).toFixed(2) + '% <span class="text-[11px] font-semibold text-slate-400">' + r.tepat + '/' + r.total + '</span></p></div>';
+  }).join('') : '<p class="text-xs font-semibold text-slate-400 py-4">Belum ada data scan pada bulan ini.</p>';
+  h += '</div>';
+  h += '<p class="text-[11px] font-semibold text-slate-400">Nilai = scan tepat waktu dibagi kehadiran yang dihitung. Terlambat dan Alpa mengurangi nilai; Sakit, Izin, dan Dispensasi tidak dihitung. Tidak ada pemotongan poin kelas.</p>';
+
+  if (d.admin) {
+    h += '<div class="' + kotak + ' space-y-2">';
+    if (d.hasil) {
+      h += '<button type="button" onclick="batalkanTepatWaktu(this)" class="w-full bg-white text-rose-600 border border-rose-200 font-bold py-2.5 rounded-xl text-xs">Batalkan penetapan</button>';
+    } else {
+      const halangan = d.admin.cekTerbuka ? 'Masih ada ' + d.admin.cekTerbuka + ' catatan "Perlu dicek" bulan ini (lihat Absen Kelas).' : (!d.admin.selesai ? 'Juara bisa ditetapkan setelah hari sekolah bulan ini selesai.' : '');
+      h += '<label class="block text-[11px] font-bold text-slate-500">Poin untuk tiap siswa kelas juara</label>' +
+        '<input type="number" id="tw-poin" min="0" max="1000" value="' + d.admin.poin + '" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-xs font-bold">' +
+        '<button type="button" onclick="tetapkanTepatWaktu(this)" ' + (halangan ? 'disabled style="opacity:.5"' : '') + ' class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-xs">Tetapkan juara</button>' +
+        (halangan ? '<p class="text-[11px] font-semibold text-amber-600">' + kbsEsc(halangan) + '</p>' : '');
+    }
+    h += '</div>';
+  }
+  document.getElementById('tw-isi').innerHTML = h;
+}
+
+function kirimTepatWaktu(btn, fungsi, args) {
+  btn.disabled = true;
+  const jalan = google.script.run
+    .withSuccessHandler(function(res) { tampilkanNotif(res.pesan, 'success'); muatTepatWaktu(); muatDataAplikasi(); })
+    .withFailureHandler(function(err) { btn.disabled = false; tampilkanNotif(err.message, 'warning'); });
+  jalan[fungsi].apply(jalan, [state.user.token, state.user.peran, document.getElementById('tw-bulan').value].concat(args));
+}
+function tetapkanTepatWaktu(btn) {
+  const poin = document.getElementById('tw-poin').value;
+  if (!confirm('Tetapkan juara Tepat Waktu bulan ini dan berikan ' + poin + ' poin kepada tiap siswa kelas juara?')) return;
+  kirimTepatWaktu(btn, 'tetapkanKampanyeTepatWaktu', [poin]);
+}
+function batalkanTepatWaktu(btn) {
+  if (!confirm('Batalkan penetapan bulan ini dan kembalikan poinnya?')) return;
+  kirimTepatWaktu(btn, 'batalkanKampanyeTepatWaktu', []);
+}
+
 function muatKebersihan() {
   const isi = document.getElementById('kbs-isi');
   const inputBulan = document.getElementById('kbs-bulan');
@@ -11983,7 +12129,8 @@ function kbsKartuHasil(d) {
       '<div class="flex items-center gap-2 text-xs font-bold"><i data-lucide="' + ikon + '" class="w-4 h-4"></i><span>' + judul + '</span></div>' +
       '<p class="text-2xl font-black text-slate-900 mt-2 leading-tight">' + kbsEsc(daftar.join(' & ')) + '</p>' +
       '<p class="text-xs font-semibold text-slate-500 mt-1.5">Nilai ' + Number(nilai).toFixed(2) + ' dari 100 (' + kbsPredikat(Number(nilai)) + ')' +
-      (poin > 0 ? ' · ' + tanda + poin + ' poin tiap siswa' : '') + '</p></div>';
+      (poin > 0 ? ' · ' + tanda + poin + ' poin tiap siswa' : '') + '</p>' +
+      (judul === 'Kelas terbersih' ? tombolPiagamLomba('kebersihan', t.bulan, daftar) : '') + '</div>';
   };
   return '<div><p style="text-align:center;background:#1e3a8a;color:#fff;font-weight:800;font-size:15px;padding:12px;border-radius:14px;margin-bottom:12px">Hasil bulan ' + kbsBulanLabel(t.bulan) + '</p>' +
     '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">' +
@@ -12291,7 +12438,7 @@ function kbsRiwayat(d) {
     const peringkat = (t.peringkat && t.peringkat.length) ? '<details class="mt-1"><summary class="text-[11px] font-bold text-slate-400 cursor-pointer">Peringkat lengkap</summary><p class="text-[11px] font-semibold text-slate-500 mt-1">' +
       t.peringkat.map(function(r, i) { return (i + 1) + '. ' + kbsEsc(r.kelas) + ' (' + Number(r.nilai).toFixed(2) + ')'; }).join(' · ') + '</p></details>' : '';
     return '<div class="py-3 border-t border-slate-100 first:border-t-0"><p class="text-xs font-extrabold text-slate-700">' + kbsBulanLabel(t.bulan) + '</p>' +
-      '<p class="text-xs font-semibold text-slate-600 mt-0.5">Terbersih: <span class="text-emerald-700 font-bold">' + kbsEsc(t.juara.join(' & ')) + '</span> · Terkotor: ' + (t.terkotor.length ? '<span class="text-rose-600 font-bold">' + kbsEsc(t.terkotor.join(' & ')) + '</span>' : '<span class="text-slate-400 font-bold">tidak ada</span>') + '</p>' + peringkat + '</div>';
+      '<p class="text-xs font-semibold text-slate-600 mt-0.5">Terbersih: <span class="text-emerald-700 font-bold">' + kbsEsc(t.juara.join(' & ')) + '</span> · Terkotor: ' + (t.terkotor.length ? '<span class="text-rose-600 font-bold">' + kbsEsc(t.terkotor.join(' & ')) + '</span>' : '<span class="text-slate-400 font-bold">tidak ada</span>') + '</p>' + tombolPiagamLomba('kebersihan', t.bulan, t.juara) + peringkat + '</div>';
   }).join('');
   return '<div class="bg-white rounded-2xl border border-slate-200/70 p-5 shadow-sm"><h3 class="font-extrabold text-slate-900 text-sm mb-1">Hasil bulan-bulan sebelumnya</h3>' + baris + '</div>';
 }
@@ -12367,7 +12514,7 @@ function kbsRiwayat(d) {
 
   // ---------- 4. Judul halaman, ubin dashboard, bottom bar seimbang ----------
   var JUDUL = { 'kalender': 'Kalender Pendidikan', 'dashboard': 'Dashboard', 'input-poin': 'Catat Poin', 'absensi': 'Absen Kelas', 'piket': 'Piket Kelas',
-    'kebersihan': 'Lomba Kebersihan', 'siswa': 'Siswa', 'prestasi': 'Prestasi', 'pelanggaran': 'Pelanggaran', 'log': 'Riwayat Log', 'panduan': 'Panduan SAKA',
+    'kebersihan': 'Lomba', 'siswa': 'Siswa', 'prestasi': 'Prestasi', 'pelanggaran': 'Pelanggaran', 'log': 'Riwayat Log', 'panduan': 'Panduan SAKA',
     'laporan': 'Laporan', 'pengaturan': 'Pengaturan' };
   var UBIN = [['input-poin', 'Catat Poin', 'nilai'], ['absensi', 'Absen', 'absen_mapel'], ['piket', 'Piket', 'jadwal'],
     ['kebersihan', 'Lomba', 'ekskul'], ['kalender', 'Kalender', 'kalender'], ['siswa', 'Siswa', 'siswa'], ['prestasi', 'Prestasi', 'prestasi'], ['pelanggaran', 'Pelanggaran', 'pelanggaran'], ['karakter', 'Status Karakter', 'karakter'], ['log', 'Riwayat', 'jurnal'],
