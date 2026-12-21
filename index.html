@@ -673,6 +673,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           </div>
           <nav class="flex-1 overflow-y-auto custom-scrollbar">
         <button onclick="gantiTab('dashboard')" id="btn-tab-dashboard" title="Dashboard" class="sb-item"><span class="ik ik-dashboard"></span><span class="sb-label sb-teks truncate">Dashboard</span></button>
+        <a id="btn-tab-gerbang" href="https://sman1wny.github.io/presensi/" title="Presensi Gerbang" class="sb-item hidden"><i data-lucide="qr-code" class="w-5 h-5 flex-shrink-0"></i><span class="sb-label sb-teks truncate">Presensi Gerbang</span></a>
         <button onclick="gantiTab('input-poin')" id="btn-tab-input-poin" title="Catat Poin" class="sb-item"><span class="ik ik-nilai"></span><span class="sb-label sb-teks truncate">Catat Poin</span></button>
         <button onclick="gantiTab('absensi')" id="btn-tab-absensi" title="Absen Kelas" class="sb-item hidden"><span class="ik ik-absen_mapel"></span><span id="tab-absensi-text" class="sb-label sb-teks truncate">Absen Kelas</span></button>
         <button onclick="gantiTab('piket')" id="btn-tab-piket" title="Piket Kelas" class="sb-item hidden"><span class="ik ik-jadwal"></span><span id="tab-piket-text" class="sb-label sb-teks truncate">Piket Kelas</span></button>
@@ -2952,6 +2953,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       <div class="grid grid-cols-3 gap-4">
       <button onclick="pilihMenuAkses('absensi')" id="btn-m-absensi" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-absen_mapel"></span></div><span id="tab-m-absensi-text" class="tile-label">Absen</span></button>
       <button onclick="pilihMenuAkses('piket')" id="btn-m-piket" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-jadwal"></span></div><span id="tab-m-piket-text" class="tile-label">Piket</span></button>
+      <a id="btn-m-gerbang" href="https://sman1wny.github.io/presensi/" class="tile hidden"><div class="tile-ikon"><i data-lucide="qr-code" class="w-6 h-6 text-indigo-600"></i></div><span class="tile-label">Gerbang</span></a>
       <button onclick="pilihMenuAkses('kalender')" id="btn-m-kalender" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-kalender"></span></div><span class="tile-label">Kalender</span></button>
       <button onclick="pilihMenuAkses('kebersihan')" id="btn-m-kebersihan" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-ekskul"></span></div><span class="tile-label">Lomba</span></button>
       <button onclick="pilihMenuAkses('pengaturan')" id="btn-m-pengaturan" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-pengaturan"></span></div><span class="tile-label">Pengaturan</span></button>
@@ -4371,6 +4373,8 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         
         if (!state.user) return;
         
+        ['btn-tab-gerbang', 'btn-m-gerbang'].forEach(id => document.getElementById(id).classList.toggle('hidden', state.user.peran === 'Siswa'));
+
         if (!state.user.peranList) {
           state.user.peranList = [state.user.peran];
         }
