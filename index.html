@@ -1229,6 +1229,10 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
             </h2>
             <p id="sinkron-otomatis-status" class="text-[11px] font-bold text-slate-500">Memuat status...</p>
             <div id="sinkron-otomatis-rinci" class="text-[11px] font-semibold text-slate-500 space-y-1"></div>
+            <div id="sinkron-cek-box" class="hidden pt-2 mt-1 border-t border-slate-100 space-y-2">
+              <p id="sinkron-cek-judul" class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Perlu dicek</p>
+              <div id="sinkron-cek-daftar" class="space-y-2 max-h-72 overflow-y-auto"></div>
+            </div>
             <div class="pt-2 mt-1 border-t border-slate-100 space-y-1">
               <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Potongan Tidak Absen Pulang</p>
               <p id="sinkron-pulang-status" class="text-[11px] font-bold text-slate-500">Memuat status...</p>
@@ -11086,6 +11090,7 @@ function eksporTabelKeExcel(namaSheet, kolom, baris, namaFile, opsi) {
           return;
         }
         renderStatusPulangSinkron(res.pulang);
+        renderDaftarCekSinkron(res.cek);
         if (!res.aktif) {
           elStatus.className = 'text-[11px] font-bold text-amber-600';
           elStatus.textContent = 'Sinkron otomatis belum diaktifkan. Jalankan aktifkanSinkronPresensiOtomatis di editor Apps Script.';
@@ -11116,6 +11121,40 @@ function eksporTabelKeExcel(namaSheet, kolom, baris, namaFile, opsi) {
         elStatus.textContent = 'Gagal memuat status: ' + ((err && err.message) || 'tidak diketahui');
       })
       .dapatkanStatusSinkronOtomatis(state.user.token, state.user.peran);
+  }
+
+  function renderDaftarCekSinkron(daftar) {
+    const box = document.getElementById('sinkron-cek-box');
+    const wadah = document.getElementById('sinkron-cek-daftar');
+    if (!box || !wadah) return;
+    daftar = daftar || [];
+    box.classList.toggle('hidden', !daftar.length);
+    document.getElementById('sinkron-cek-judul').textContent = 'Perlu dicek (' + daftar.length + ')';
+    wadah.innerHTML = daftar.map(function(c) {
+      return '<div class="flex items-center justify-between gap-3 bg-amber-50 border border-amber-100 rounded-xl p-3">' +
+        '<div class="min-w-0"><p class="text-xs font-bold text-slate-800">' + escapeHtml(c.kelas) + ' &middot; ' + escapeHtml(c.tanggal) + ' &middot; ' + escapeHtml(c.jenis) + '</p>' +
+        '<p class="text-[11px] font-semibold text-slate-500">' + escapeHtml(c.keterangan) + '</p></div>' +
+        '<button type="button" data-id="' + escapeHtml(c.id) + '" onclick="tandaiCekSinkron(this)" class="shrink-0 bg-white hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold px-3 py-2 rounded-lg text-[11px]">Tandai selesai</button></div>';
+    }).join('');
+  }
+
+  function tandaiCekSinkron(btn) {
+    if (!confirm('Sudah dicek dan dibereskan? Catatan ini akan hilang dari daftar.')) return;
+    btn.disabled = true;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.sukses) {
+          btn.disabled = false;
+          tampilkanNotif((res && res.pesan) || 'Gagal menandai.', 'warning');
+          return;
+        }
+        muatStatusSinkronOtomatis();
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        tampilkanNotif('Gagal menandai: ' + ((err && err.message) || 'tidak diketahui'), 'warning');
+      })
+      .tandaiSinkronPresensiSelesai(state.user.token, state.user.peran, btn.getAttribute('data-id'));
   }
 
   function renderStatusPulangSinkron(p) {
