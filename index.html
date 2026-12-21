@@ -2879,7 +2879,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
     </div>
     <button onclick="gantiTab('pelanggaran')" id="btn-m-pelanggaran" class="nb hidden" aria-label="Pelanggaran"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-pelanggaran"></span></div></button>
     <button onclick="gantiTab('log')" id="btn-m-log" class="nb" aria-label="Riwayat"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-jurnal"></span></div></button>
-    <button onclick="gantiTab('pengaturan')" id="btn-m-pengaturan" class="nb hidden" aria-label="Pengaturan"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-pengaturan"></span></div></button>
+    <button onclick="gantiTab('siswa')" id="btn-m-siswa" class="nb" aria-label="Siswa"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-siswa"></span></div></button>
     <span class="nb-sp hidden" data-s="r" data-n="1"></span><span class="nb-sp hidden" data-s="r" data-n="2"></span>
   </nav>
 
@@ -2896,7 +2896,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       <button onclick="pilihMenuAkses('piket')" id="btn-m-piket" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-jadwal"></span></div><span id="tab-m-piket-text" class="tile-label">Piket</span></button>
       <button onclick="pilihMenuAkses('kalender')" id="btn-m-kalender" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-kalender"></span></div><span class="tile-label">Kalender</span></button>
       <button onclick="pilihMenuAkses('kebersihan')" id="btn-m-kebersihan" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-ekskul"></span></div><span class="tile-label">Lomba</span></button>
-      <button onclick="pilihMenuAkses('siswa')" id="btn-m-siswa" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-siswa"></span></div><span id="tab-m-siswa-text" class="tile-label">Siswa</span></button>
+      <button onclick="pilihMenuAkses('pengaturan')" id="btn-m-pengaturan" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-pengaturan"></span></div><span class="tile-label">Pengaturan</span></button>
       <button onclick="pilihMenuAkses('panduan')" id="btn-m-panduan" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-materi"></span></div><span class="tile-label">Panduan</span></button>
       <button onclick="pilihMenuAkses('laporan')" id="btn-m-laporan" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-laporan"></span></div><span class="tile-label">Laporan</span></button>
       <a id="btn-m-database" href="#" target="_blank" onclick="tutupSheetAkses()" class="tile hidden"><div class="tile-ikon"><span class="ik ik-24 ik-database"></span></div><span class="tile-label">Database</span></a>
@@ -8288,7 +8288,7 @@ function gantiTab(tabId) {
   const classSheetInactive = "tile";
 
   // Tab yang tidak lagi tampil langsung di bottom bar, melainkan dipindah ke lembar "Akses"
-  const tabDiSheetAkses = ['kalender', 'absensi', 'piket', 'kebersihan', 'siswa', 'panduan', 'laporan'];
+  const tabDiSheetAkses = ['kalender', 'absensi', 'piket', 'kebersihan', 'pengaturan', 'panduan', 'laporan'];
 
   const bolehAbsensi = !!(state.user && (
     state.user.peran === 'Admin' ||
@@ -12262,7 +12262,7 @@ function kbsRiwayat(d) {
   }
 
   function seimbangkanNav() {
-    var kiri = ['btn-m-dashboard', 'btn-m-prestasi', 'btn-m-input-poin'], kanan = ['btn-m-pelanggaran', 'btn-m-log', 'btn-m-pengaturan'];
+    var kiri = ['btn-m-dashboard', 'btn-m-prestasi', 'btn-m-input-poin'], kanan = ['btn-m-pelanggaran', 'btn-m-log', 'btn-m-siswa'];
     var hitung = function (a) { return a.filter(function (i) { var e = $(i); return e && !e.classList.contains('hidden'); }).length; };
     var d = hitung(kiri) - hitung(kanan);
     var sp = document.querySelectorAll('#nav-bawah .nb-sp');
