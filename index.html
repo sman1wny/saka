@@ -11821,7 +11821,7 @@ function kbsKartuHasil(d) {
       '<p class="text-xs font-semibold text-slate-500 mt-1.5">Nilai ' + Number(nilai).toFixed(2) + ' dari 100 (' + kbsPredikat(Number(nilai)) + ')' +
       (poin > 0 ? ' · ' + tanda + poin + ' poin tiap siswa' : '') + '</p></div>';
   };
-  return '<div><p class="text-xs font-bold text-slate-500 mb-2">Hasil bulan ' + kbsBulanLabel(t.bulan) + '</p>' +
+  return '<div><p style="text-align:center;background:#1e3a8a;color:#fff;font-weight:800;font-size:15px;padding:12px;border-radius:14px;margin-bottom:12px">Hasil bulan ' + kbsBulanLabel(t.bulan) + '</p>' +
     '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">' +
     kartu('Kelas terbersih', t.juara, t.nilaiJuara, 'bg-emerald-50 border-emerald-200 text-emerald-700', 'trophy', t.poinJuara, '+') +
     (t.terkotor.length ? kartu('Kelas terkotor', t.terkotor, t.nilaiTerkotor, 'bg-rose-50 border-rose-200 text-rose-700', 'trash-2', t.poinTerkotor, '-') :
@@ -12666,7 +12666,7 @@ function kbsRiwayat(d) {
 .kp-btn.on{background:#047857;border-color:#047857;color:#fff}
 .kp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .kp-grid .kp-kartu{margin:0;padding:0;overflow:hidden}
-.kp-grid h4{background:#047857;color:#fff;text-align:center;padding:10px;font-size:13px;font-weight:800}
+.kp-grid h4{background:#1e3a8a;color:#fff;text-align:center;padding:10px;font-size:13px;font-weight:800}
 .kp-grid table{width:100%;text-align:center;font-size:12px;font-weight:600}
 .kp-grid th{padding:6px 0;font-size:10px;background:#2563eb;color:#fff}.kp-grid th.kp-merah{background:#e11d48;color:#fff}.kp-grid td{height:32px}
 .kp-tgl{display:inline-block;width:24px;line-height:24px;border-radius:7px}
