@@ -12668,7 +12668,7 @@ function kbsRiwayat(d) {
 .kp-grid .kp-kartu{margin:0;padding:0;overflow:hidden}
 .kp-grid h4{background:#047857;color:#fff;text-align:center;padding:10px;font-size:13px;font-weight:800}
 .kp-grid table{width:100%;text-align:center;font-size:12px;font-weight:600}
-.kp-grid th{padding:6px 0;font-size:10px}.kp-grid td{height:32px}
+.kp-grid th{padding:6px 0;font-size:10px;background:#2563eb;color:#fff}.kp-grid th.kp-merah{background:#e11d48;color:#fff}.kp-grid td{height:32px}
 .kp-tgl{display:inline-block;width:24px;line-height:24px;border-radius:7px}
 .kp-merah{color:#e11d48}.kp-ini{outline:2px solid #0f172a}
 .kp-ag{border-top:1px solid #e2e8f0;padding:8px 12px;font-size:11px}
@@ -12683,7 +12683,7 @@ const KP = { data: null, ta: (new Date().getMonth() >= 6 ? 0 : -1) + new Date().
 const KP_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const KP_AWAL = [['Kegiatan Sekolah','#2563eb'],['Libur','#dc2626'],['Ujian','#d97706'],['Semester','#7c3aed'],['Lainnya','#64748b']];
 const kpEl = id => document.getElementById(id);
-const kpAdmin = () => state.user && state.user.peran === 'Admin';
+const kpAdmin = () => !!(KP.data && KP.data.bolehUbah);
 const kpIso = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
 const kpKategori = () => KP.data.kategori.length ? KP.data.kategori : KP_AWAL.map(k => ({ nama: k[0], warna: k[1] }));
 const kpWarna = n => { const k = kpKategori().find(x => x.nama === n); return k && /^#[0-9a-f]{6}$/i.test(k.warna) ? k.warna : '#64748b'; };
@@ -12694,7 +12694,7 @@ function muatKalender() {
   google.script.run
     .withSuccessHandler(r => { KP.data = r; kpGambar(); kpSinkronOtomatis(); })
     .withFailureHandler(e => tampilkanNotif(e.message, 'error'))
-    .dapatkanKalender(state.user.token);
+    .dapatkanKalender(state.user.token, state.user.peran);
 }
 
 function kpSinkron() {
