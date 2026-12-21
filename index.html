@@ -4564,6 +4564,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
     }
 
     function tombolLogOut() {
+      try { Object.keys(localStorage).filter(function(k) { return k.indexOf('sakalomba|') === 0; }).forEach(function(k) { localStorage.removeItem(k); }); } catch (e) {}
       localStorage.removeItem('sakasmanway_user');
       state.user = null;
       // Muat ulang halaman agar seluruh tampilan & data sesi sebelumnya (menu Admin, tautan Database,
@@ -11966,6 +11967,12 @@ function kbsHariIni() {
 // ===== MENU LOMBA: tab Kebersihan & Tepat Waktu =====
 let LOMBA_TAB = 'kebersihan';
 function muatLomba() { pilihTabLomba(LOMBA_TAB); }
+// Hasil terakhir disimpan di perangkat agar menu Lomba langsung tampil, lalu diperbarui dari server.
+function lombaKunci(jenis, bulan) {
+  return 'sakalomba|' + jenis + '|' + (state.user.username || state.user.nama) + '|' + state.user.peran + '|' + bulan;
+}
+function lombaAmbil(kunci) { try { return JSON.parse(localStorage.getItem(kunci)); } catch (e) { return null; } }
+function lombaSimpan(kunci, data) { try { localStorage.setItem(kunci, JSON.stringify(data)); } catch (e) {} }
 function pilihTabLomba(tab) {
   LOMBA_TAB = tab;
   ['kebersihan', 'tepatwaktu'].forEach(function(t) {
@@ -11982,10 +11989,22 @@ function muatTepatWaktu() {
   if (!isi || !state.user) return;
   if (!input.value) input.value = kbsHariIni().slice(0, 7);
   const bulan = input.value;
-  isi.innerHTML = '<p class="text-center text-slate-400 text-xs py-10 animate-pulse">Memuat data tepat waktu...</p>';
+  const kunci = lombaKunci('tw', bulan);
+  const lama = lombaAmbil(kunci);
+  let tampil = lama ? JSON.stringify(lama) : '';
+  if (lama) renderTepatWaktu(lama);
+  else isi.innerHTML = '<p class="text-center text-slate-400 text-xs py-10 animate-pulse">Memuat data tepat waktu...</p>';
   google.script.run
-    .withSuccessHandler(function(res) { if (res.bulan === input.value) renderTepatWaktu(res); })
-    .withFailureHandler(function(err) { isi.innerHTML = '<p class="text-center text-rose-500 text-xs py-10">' + kbsEsc(err.message) + '</p>'; })
+    .withSuccessHandler(function(res) {
+      lombaSimpan(kunci, res);
+      if (res.bulan !== input.value || JSON.stringify(res) === tampil) return;
+      tampil = JSON.stringify(res);
+      renderTepatWaktu(res);
+    })
+    .withFailureHandler(function(err) {
+      if (lama) tampilkanNotif('Menampilkan data tersimpan. Gagal memperbarui: ' + err.message, 'warning');
+      else isi.innerHTML = '<p class="text-center text-rose-500 text-xs py-10">' + kbsEsc(err.message) + '</p>';
+    })
     .dapatkanKampanyeTepatWaktu(state.user.token, state.user.peran, bulan);
 }
 
@@ -12047,17 +12066,29 @@ function muatKebersihan() {
   if (!isi || !state.user) return;
   const adm = state.user.peran === 'Admin';
   inputBulan.classList.toggle('hidden', !adm);
-  isi.innerHTML = '<p class="text-center text-slate-400 text-xs py-10 animate-pulse">Memuat data lomba kebersihan...</p>';
+  const minta = adm ? (inputBulan.value || '') : '';
+  const kunci = lombaKunci('kbs', minta || kbsHariIni().slice(0, 7));
+  const lama = lombaAmbil(kunci);
+  let tampil = '';
+  const pakai = function(res) {
+    const teks = JSON.stringify(res);
+    if (teks === tampil) return;
+    // Jangan menimpa formulir yang sedang diisi.
+    if (tampil && Object.keys(KBS.skor || {}).length) return;
+    tampil = teks;
+    KBS.data = res;
+    KBS.skor = {};
+    KBS.penilai = res.admin ? res.admin.penilai.map(function(p) { return { id: p.id, nama: p.nama, jenis: p.jenis }; }) : [];
+    if (adm) inputBulan.value = res.bulan;
+    renderKebersihan();
+  };
+  if (lama) pakai(lama);
+  else isi.innerHTML = '<p class="text-center text-slate-400 text-xs py-10 animate-pulse">Memuat data lomba kebersihan...</p>';
   google.script.run
-    .withSuccessHandler(function(res) {
-      KBS.data = res;
-      KBS.skor = {};
-      KBS.penilai = res.admin ? res.admin.penilai.map(function(p) { return { id: p.id, nama: p.nama, jenis: p.jenis }; }) : [];
-      if (adm) inputBulan.value = res.bulan;
-      renderKebersihan();
-    })
+    .withSuccessHandler(function(res) { lombaSimpan(kunci, res); pakai(res); })
     .withFailureHandler(function(err) {
-      isi.innerHTML = '<p class="text-center text-rose-500 text-xs py-10">' + kbsEsc(err.message) + '</p>';
+      if (lama) tampilkanNotif('Menampilkan data tersimpan. Gagal memperbarui: ' + err.message, 'warning');
+      else isi.innerHTML = '<p class="text-center text-rose-500 text-xs py-10">' + kbsEsc(err.message) + '</p>';
     })
     .dapatkanDataKebersihan(state.user.token, state.user.peran, adm ? (inputBulan.value || '') : '');
 }
@@ -12856,6 +12887,7 @@ function kbsRiwayat(d) {
         setTimeout(function () {
           var u = state.user; if (!u) return;
           window.sakaPraMuat('dapatkanDataKebersihan', u.token, u.peran, '');
+          window.sakaPraMuat('dapatkanKampanyeTepatWaktu', u.token, u.peran, kbsHariIni().slice(0, 7));
           if (u.peran === 'Admin') window.sakaPraMuat('dapatkanDaftarHariLibur', u.token, u.peran);
         }, 2500);
       }
