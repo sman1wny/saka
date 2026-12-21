@@ -620,6 +620,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         <button onclick="gantiTab('input-poin')" id="btn-tab-input-poin" title="Catat Poin" class="sb-item"><span class="ik ik-nilai"></span><span class="sb-label sb-teks truncate">Catat Poin</span></button>
         <button onclick="gantiTab('absensi')" id="btn-tab-absensi" title="Absen Kelas" class="sb-item hidden"><span class="ik ik-absen_mapel"></span><span id="tab-absensi-text" class="sb-label sb-teks truncate">Absen Kelas</span></button>
         <button onclick="gantiTab('piket')" id="btn-tab-piket" title="Piket Kelas" class="sb-item hidden"><span class="ik ik-jadwal"></span><span id="tab-piket-text" class="sb-label sb-teks truncate">Piket Kelas</span></button>
+        <button onclick="gantiTab('kalender')" id="btn-tab-kalender" title="Kalender Pendidikan" class="sb-item"><span class="ik ik-jadwal"></span><span class="sb-label sb-teks truncate">Kalender</span></button>
         <button onclick="gantiTab('kebersihan')" id="btn-tab-kebersihan" title="Lomba Kebersihan" class="sb-item"><span class="ik ik-ekskul"></span><span class="sb-label sb-teks truncate">Lomba Kebersihan</span></button>
         <button onclick="gantiTab('siswa')" id="btn-tab-siswa" title="Siswa" class="sb-item"><span class="ik ik-siswa"></span><span id="tab-siswa-text" class="sb-label sb-teks truncate">Siswa</span></button>
         <button onclick="gantiTab('prestasi')" id="btn-tab-prestasi" title="Prestasi" class="sb-item hidden"><span class="ik ik-prestasi"></span><span class="sb-label sb-teks truncate">Prestasi</span></button>
@@ -689,6 +690,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       <!-- APP PANELS -->
       <div id="app-panels" class="w-full">
 
+        <section id="panel-kalender" class="hidden w-full"><div id="kp-isi"></div></section>
         <!-- PANEL: LOMBA KEBERSIHAN KELAS -->
         <section id="panel-kebersihan" class="hidden space-y-5 w-full">
           <div class="flex items-center justify-between gap-3 flex-wrap">
@@ -2892,6 +2894,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       <div class="grid grid-cols-3 gap-4">
       <button onclick="pilihMenuAkses('absensi')" id="btn-m-absensi" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-absen_mapel"></span></div><span id="tab-m-absensi-text" class="tile-label">Absen</span></button>
       <button onclick="pilihMenuAkses('piket')" id="btn-m-piket" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-jadwal"></span></div><span id="tab-m-piket-text" class="tile-label">Piket</span></button>
+      <button onclick="pilihMenuAkses('kalender')" id="btn-m-kalender" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-jadwal"></span></div><span class="tile-label">Kalender</span></button>
       <button onclick="pilihMenuAkses('kebersihan')" id="btn-m-kebersihan" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-ekskul"></span></div><span class="tile-label">Lomba</span></button>
       <button onclick="pilihMenuAkses('siswa')" id="btn-m-siswa" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-siswa"></span></div><span id="tab-m-siswa-text" class="tile-label">Siswa</span></button>
       <button onclick="pilihMenuAkses('panduan')" id="btn-m-panduan" class="tile"><div class="tile-ikon"><span class="ik ik-32 ik-materi"></span></div><span class="tile-label">Panduan</span></button>
@@ -3742,7 +3745,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       const FUNGSI_BACA = /^(dapatkan|muat|get|ambil|cek|lihat)/i;
       const TANPA_CACHE = /^dapatkanDataAplikasi$/;
       // Tampilan baca-saja: langsung tampil dari cache, lalu diperbarui diam-diam di latar belakang.
-      const MODE_SWR = /^(dapatkanDataKebersihan|dapatkanDaftarHariLibur|dapatkanRekapAbsensi|dapatkanStatusAbsensiHariIni|dapatkanStatusPiketHariIni|dapatkanPesan|dapatkanStatusSinkronOtomatis|dapatkanDaftarTahunSemesterAbsensi|dapatkanJadwalPiket|dapatkanDaftarTerlambatPresensi)$/;
+      const MODE_SWR = /^(dapatkanKalender|dapatkanDataKebersihan|dapatkanDaftarHariLibur|dapatkanRekapAbsensi|dapatkanStatusAbsensiHariIni|dapatkanStatusPiketHariIni|dapatkanPesan|dapatkanStatusSinkronOtomatis|dapatkanDaftarTahunSemesterAbsensi|dapatkanJadwalPiket|dapatkanDaftarTerlambatPresensi)$/;
       // Formulir isian (absen & piket harian): tidak diganti diam-diam saat sedang diisi, tetapi dipakai dari cache lebih lama (tanpa memuat ulang)
       const SEGAR_PANJANG = /^(dapatkanDaftarAbsensiHarian|dapatkanFormPiketHarian)$/;
       const SEGAR_PANJANG_MS = 90000;
@@ -6916,7 +6919,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       const nPrestasi = semua.filter(function(l) { return l.tipe === 'Prestasi'; }).length;
       const nPelanggaran = semua.length - nPrestasi;
 
-      const tabs = [
+      const tabs = ['kalender', 
         { k: 'Semua', label: 'Semua', n: semua.length, aktif: 'bg-slate-800 text-white border-slate-800' },
         { k: 'Prestasi', label: 'Prestasi', n: nPrestasi, aktif: 'bg-emerald-600 text-white border-emerald-600' },
         { k: 'Pelanggaran', label: 'Pelanggaran', n: nPelanggaran, aktif: 'bg-rose-600 text-white border-rose-600' }
@@ -8285,7 +8288,7 @@ function gantiTab(tabId) {
   const classSheetInactive = "tile";
 
   // Tab yang tidak lagi tampil langsung di bottom bar, melainkan dipindah ke lembar "Akses"
-  const tabDiSheetAkses = ['absensi', 'piket', 'kebersihan', 'siswa', 'panduan', 'laporan'];
+  const tabDiSheetAkses = ['kalender', 'absensi', 'piket', 'kebersihan', 'siswa', 'panduan', 'laporan'];
 
   const bolehAbsensi = !!(state.user && (
     state.user.peran === 'Admin' ||
@@ -8360,6 +8363,8 @@ function gantiTab(tabId) {
   if (tabId === 'piket') {
     persiapkanPanelPiket();
   }
+
+  if (tabId === 'kalender') muatKalender();
 
   if (tabId === 'kebersihan') {
     muatKebersihan();
@@ -12197,11 +12202,11 @@ function kbsRiwayat(d) {
   function segarkanSenyap() { if (tertunda <= 0) window.muatDataAplikasi(); }
 
   // ---------- 4. Judul halaman, ubin dashboard, bottom bar seimbang ----------
-  var JUDUL = { 'dashboard': 'Dashboard', 'input-poin': 'Catat Poin', 'absensi': 'Absen Kelas', 'piket': 'Piket Kelas',
+  var JUDUL = { 'kalender': 'Kalender Pendidikan', 'dashboard': 'Dashboard', 'input-poin': 'Catat Poin', 'absensi': 'Absen Kelas', 'piket': 'Piket Kelas',
     'kebersihan': 'Lomba Kebersihan', 'siswa': 'Siswa', 'prestasi': 'Prestasi', 'pelanggaran': 'Pelanggaran', 'log': 'Riwayat Log', 'panduan': 'Panduan SAKA',
     'laporan': 'Laporan', 'pengaturan': 'Pengaturan' };
   var UBIN = [['input-poin', 'Catat Poin', 'nilai'], ['absensi', 'Absen', 'absen_mapel'], ['piket', 'Piket', 'jadwal'],
-    ['kebersihan', 'Lomba', 'ekskul'], ['siswa', 'Siswa', 'siswa'], ['prestasi', 'Prestasi', 'prestasi'], ['pelanggaran', 'Pelanggaran', 'pelanggaran'], ['karakter', 'Status Karakter', 'karakter'], ['log', 'Riwayat', 'jurnal'],
+    ['kebersihan', 'Lomba', 'ekskul'], ['kalender', 'Kalender', 'jadwal'], ['siswa', 'Siswa', 'siswa'], ['prestasi', 'Prestasi', 'prestasi'], ['pelanggaran', 'Pelanggaran', 'pelanggaran'], ['karakter', 'Status Karakter', 'karakter'], ['log', 'Riwayat', 'jurnal'],
     ['laporan', 'Laporan', 'laporan'], ['panduan', 'Panduan', 'materi'], ['pengaturan', 'Pengaturan', 'pengaturan']];
 
   function angkaUbinSiswa(kunci) {
@@ -12295,7 +12300,7 @@ function kbsRiwayat(d) {
     if (jSiswa && typeof muatProfilSaya === 'function') muatProfilSaya();
     if (tabId === 'prestasi' || tabId === 'pelanggaran') renderRiwayatSiswa();
     var fab = $('btn-m-akses');
-    if (fab) fab.classList.toggle('aktif', ['absensi', 'piket', 'kebersihan', 'siswa', 'panduan', 'laporan'].indexOf(tabId) !== -1);
+    if (fab) fab.classList.toggle('aktif', ['kalender', 'absensi', 'piket', 'kebersihan', 'siswa', 'panduan', 'laporan'].indexOf(tabId) !== -1);
     seimbangkanNav(); renderUbin(); isiTanggal();
   };
 
@@ -12652,6 +12657,151 @@ function kbsRiwayat(d) {
       render: function () { renderDaftarBiodataPegawaiAdmin('Guru'); renderDaftarBiodataPegawaiAdmin('Staf'); } });
   };
 })();
+</script>
+<style>
+.kp-kartu{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:14px;color:#334155}
+.kp-baris{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kp-btn{padding:8px 12px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-size:12px;font-weight:700}
+.kp-btn.on{background:#047857;border-color:#047857;color:#fff}
+.kp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.kp-grid .kp-kartu{margin:0;padding:0;overflow:hidden}
+.kp-grid h4{background:#047857;color:#fff;text-align:center;padding:10px;font-size:13px;font-weight:800}
+.kp-grid table{width:100%;text-align:center;font-size:12px;font-weight:600}
+.kp-grid th{padding:6px 0;font-size:10px}.kp-grid td{height:32px}
+.kp-tgl{display:inline-block;width:24px;line-height:24px;border-radius:7px}
+.kp-merah{color:#e11d48}.kp-ini{outline:2px solid #0f172a}
+.kp-ag{border-top:1px solid #e2e8f0;padding:8px 12px;font-size:11px}
+.kp-ag p{padding:2px 0}
+.kp-tirai{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.kp-tirai .kp-kartu{width:100%;max-width:420px;max-height:90vh;overflow:auto}
+.kp-tirai input,.kp-tirai select,.kp-tirai textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:9px;font-size:16px;margin:3px 0 10px;background:#fff;color:#0f172a}
+.kp-kat input[type=color]{width:42px;height:40px;padding:2px;margin:0}.kp-kat input[type=text]{flex:1;width:auto;margin:0}
+</style>
+<script>
+const KP = { data: null, ta: (new Date().getMonth() >= 6 ? 0 : -1) + new Date().getFullYear(), smt: new Date().getMonth() >= 6 ? 'ganjil' : 'genap' };
+const KP_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const KP_AWAL = [['Kegiatan Sekolah','#2563eb'],['Libur','#dc2626'],['Ujian','#d97706'],['Semester','#7c3aed'],['Lainnya','#64748b']];
+const kpEl = id => document.getElementById(id);
+const kpAdmin = () => state.user && state.user.peran === 'Admin';
+const kpIso = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+const kpKategori = () => KP.data.kategori.length ? KP.data.kategori : KP_AWAL.map(k => ({ nama: k[0], warna: k[1] }));
+const kpWarna = n => { const k = kpKategori().find(x => x.nama === n); return k && /^#[0-9a-f]{6}$/i.test(k.warna) ? k.warna : '#64748b'; };
+const kpLama = a => new Date(a.selesai || a.mulai) - new Date(a.mulai);
+
+function muatKalender() {
+  if (!KP.data) kpEl('kp-isi').innerHTML = '<p class="kp-kartu">Memuat kalender...</p>';
+  google.script.run
+    .withSuccessHandler(r => { KP.data = r; kpGambar(); })
+    .withFailureHandler(e => tampilkanNotif(e.message, 'error'))
+    .dapatkanKalender(state.user.token);
+}
+
+function kpBulan(y, m) {
+  const enam = KP.data.hariEfektif === '6';
+  const libur = h => h === 0 || (!enam && h === 6);
+  const kosong = new Date(y, m, 1).getDay(), akhir = new Date(y, m + 1, 0).getDate();
+  const hariIni = new Date().toDateString();
+  let sel = '<tr>' + '<td></td>'.repeat(kosong);
+  for (let d = 1; d <= akhir; d++) {
+    const iso = kpIso(y, m, d), h = (kosong + d - 1) % 7;
+    const ada = KP.data.agenda.filter(a => iso >= a.mulai && iso <= (a.selesai || a.mulai)).sort((a, b) => kpLama(a) - kpLama(b));
+    const warnai = ada.length && !libur(h);
+    sel += '<td data-tgl="' + iso + '"><span class="kp-tgl' + (libur(h) ? ' kp-merah' : '') + (new Date(y, m, d).toDateString() === hariIni ? ' kp-ini' : '') + '"' +
+      (warnai ? ' style="background:' + kpWarna(ada[0].kategori) + ';color:#fff"' : '') + '>' + d + '</span></td>';
+    if (h === 6 && d < akhir) sel += '</tr><tr>';
+  }
+  const a0 = kpIso(y, m, 1), a1 = kpIso(y, m, akhir);
+  const tgl = s => Number(s.slice(8)) + (s.slice(5, 7) === a0.slice(5, 7) ? '' : ' ' + KP_BULAN[Number(s.slice(5, 7)) - 1].slice(0, 3));
+  const daftar = KP.data.agenda.filter(a => a.mulai <= a1 && (a.selesai || a.mulai) >= a0).sort((a, b) => a.mulai.localeCompare(b.mulai))
+    .map(a => '<p data-id="' + kbsEsc(a.id) + '" title="' + kbsEsc(a.deskripsi) + '"><b style="color:' + kpWarna(a.kategori) + '">● ' + tgl(a.mulai) +
+      (a.selesai && a.selesai !== a.mulai ? '–' + tgl(a.selesai) : '') + ':</b> ' + kbsEsc(a.kegiatan) + '</p>').join('');
+  return '<div class="kp-kartu"><h4>' + KP_BULAN[m].toUpperCase() + ' ' + y + '</h4><table><tr>' +
+    ['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map((n, i) => '<th class="' + (libur(i) ? 'kp-merah' : '') + '">' + n + '</th>').join('') +
+    '</tr>' + sel + '</tr></table><div class="kp-ag">' + (daftar || '<p>Tidak ada agenda.</p>') + '</div></div>';
+}
+
+function kpGambar() {
+  const btn = (aksi, teks, on) => '<button class="kp-btn' + (on ? ' on' : '') + '" data-aksi="' + aksi + '">' + teks + '</button>';
+  const bulan = [];
+  for (let i = 0; i < 12; i++) {
+    if ((KP.smt === 'ganjil' && i > 5) || (KP.smt === 'genap' && i < 6)) continue;
+    bulan.push(kpBulan(KP.ta + (i > 5 ? 1 : 0), (i + 6) % 12));
+  }
+  kpEl('kp-isi').innerHTML = '<div class="kp-kartu"><div class="kp-baris">' + btn('mundur', '‹') + '<b>TA ' + KP.ta + '/' + (KP.ta + 1) + '</b>' + btn('maju', '›') +
+    btn('ganjil', 'Ganjil', KP.smt === 'ganjil') + btn('genap', 'Genap', KP.smt === 'genap') + btn('penuh', 'Satu Tahun', KP.smt === 'penuh') + btn('cetak', 'Cetak / PDF') +
+    (kpAdmin() ? btn('tambah', '+ Kegiatan', true) + btn('atur', 'Atur Kategori') + btn('hari', KP.data.hariEfektif + ' hari sekolah') : '') +
+    '</div><div class="kp-baris" style="margin-top:10px;font-size:11px;font-weight:700">' +
+    kpKategori().map(k => '<span><span style="color:' + kpWarna(k.nama) + '">■</span> ' + kbsEsc(k.nama) + '</span>').join('') +
+    '</div></div><div class="kp-grid" id="kp-grid">' + bulan.join('') + '</div>';
+}
+
+function kpKirim(fn, ...args) {
+  google.script.run
+    .withSuccessHandler(r => { tampilkanNotif(r.pesan, 'success'); kpTutup(); muatKalender(); })
+    .withFailureHandler(e => { tampilkanNotif(e.message, 'error'); document.querySelectorAll('.kp-tirai button').forEach(b => b.disabled = false); })
+    [fn](state.user.token, state.user.peran, ...args);
+}
+function kpTutup() { const t = document.querySelector('.kp-tirai'); if (t) t.remove(); }
+function kpModal(isi) {
+  kpTutup();
+  const t = document.createElement('div');
+  t.className = 'kp-tirai';
+  t.innerHTML = '<div class="kp-kartu">' + isi + '</div>';
+  document.body.appendChild(t);
+}
+function kpForm(a) {
+  const ubah = kpAdmin();
+  if (!ubah) {
+    if (a.id) kpModal('<b>' + kbsEsc(a.kegiatan) + '</b><p>' + kbsEsc(a.mulai + (a.selesai ? ' s.d. ' + a.selesai : '')) + '</p><p>' + kbsEsc(a.deskripsi) + '</p><button class="kp-btn" data-aksi="tutup">Tutup</button>');
+    return;
+  }
+  kpModal('<b>' + (a.id ? 'Edit' : 'Tambah') + ' Kegiatan</b><input type="hidden" id="kp-id" value="' + kbsEsc(a.id || '') + '">' +
+    '<label>Tanggal mulai<input type="date" id="kp-mulai" value="' + kbsEsc(a.mulai || '') + '"></label>' +
+    '<label>Tanggal selesai (opsional)<input type="date" id="kp-selesai" value="' + kbsEsc(a.selesai || '') + '"></label>' +
+    '<label>Kegiatan<input type="text" id="kp-kegiatan" value="' + kbsEsc(a.kegiatan || '') + '"></label>' +
+    '<label>Deskripsi<textarea id="kp-deskripsi" rows="2">' + kbsEsc(a.deskripsi || '') + '</textarea></label>' +
+    '<label>Kategori<select id="kp-kategori">' + kpKategori().map(k => '<option' + (k.nama === a.kategori ? ' selected' : '') + '>' + kbsEsc(k.nama) + '</option>').join('') + '</select></label>' +
+    '<div class="kp-baris"><button class="kp-btn" data-aksi="tutup">Batal</button>' + (a.id ? '<button class="kp-btn kp-merah" data-aksi="hapus">Hapus</button>' : '') + '<button class="kp-btn on" data-aksi="simpan">Simpan</button></div>');
+}
+const kpBarisKat = k => '<div class="kp-baris kp-kat" style="margin:8px 0"><input type="color" value="' + kpWarna(k.nama) + '"><input type="text" value="' + kbsEsc(k.nama) + '" placeholder="Nama kategori"><button class="kp-btn" data-aksi="buang">✕</button></div>';
+
+function kpCetak() {
+  const w = window.open('', '_blank');
+  if (!w) return tampilkanNotif('Izinkan pop-up untuk mencetak.', 'error');
+  const css = Array.from(document.querySelectorAll('style')).map(s => s.textContent).filter(t => t.includes('.kp-grid')).join('');
+  w.document.write('<title>Kalender Pendidikan</title><style>*{margin:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:sans-serif;padding:10px}' + css +
+    '.kp-grid{grid-template-columns:repeat(3,1fr);gap:8px}.kp-grid .kp-kartu{break-inside:avoid}h3{text-align:center;margin-bottom:8px}</style><h3>KALENDER PENDIDIKAN SMAN 1 WANAYASA<br>TAHUN AJARAN ' + KP.ta + '/' + (KP.ta + 1) + '</h3>' + kpEl('kp-grid').outerHTML);
+  w.document.close();
+  setTimeout(() => w.print(), 400);
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('#kp-isi [data-aksi], #kp-isi [data-id], #kp-isi [data-tgl], .kp-tirai [data-aksi]');
+  if (!el) return;
+  const x = el.dataset.aksi;
+  if (el.dataset.id) return kpForm(KP.data.agenda.find(a => a.id === el.dataset.id));
+  if (el.dataset.tgl) {
+    const ada = KP.data.agenda.filter(a => el.dataset.tgl >= a.mulai && el.dataset.tgl <= (a.selesai || a.mulai)).sort((a, b) => kpLama(a) - kpLama(b));
+    return kpForm(kpAdmin() ? { mulai: el.dataset.tgl } : (ada[0] || {}));
+  }
+  if (x === 'mundur' || x === 'maju') { KP.ta += x === 'maju' ? 1 : -1; kpGambar(); }
+  else if (x === 'ganjil' || x === 'genap' || x === 'penuh') { KP.smt = x; kpGambar(); }
+  else if (x === 'cetak') kpCetak();
+  else if (x === 'tambah') kpForm({});
+  else if (x === 'tutup') kpTutup();
+  else if (x === 'hari') kpKirim('simpanPengaturanKalender', 'hariEfektif', KP.data.hariEfektif === '5' ? '6' : '5');
+  else if (x === 'atur') kpModal('<b>Kategori &amp; Warna</b><div id="kp-kats">' + kpKategori().map(kpBarisKat).join('') + '</div><div class="kp-baris"><button class="kp-btn" data-aksi="baru">+ Kategori</button><button class="kp-btn" data-aksi="tutup">Batal</button><button class="kp-btn on" data-aksi="simpankat">Simpan</button></div>');
+  else if (x === 'baru') kpEl('kp-kats').insertAdjacentHTML('beforeend', kpBarisKat({ nama: '' }));
+  else if (x === 'buang') el.parentElement.remove();
+  else if (x === 'simpankat') {
+    const k = Array.from(document.querySelectorAll('.kp-kat')).map(r => ({ warna: r.children[0].value, nama: r.children[1].value.trim() })).filter(v => v.nama);
+    if (!k.length) return tampilkanNotif('Minimal satu kategori.', 'error');
+    el.disabled = true; kpKirim('simpanPengaturanKalender', 'kategori', JSON.stringify(k));
+  } else if (x === 'simpan') {
+    const a = {}; ['id','mulai','selesai','kegiatan','deskripsi','kategori'].forEach(n => a[n] = kpEl('kp-' + n).value);
+    el.disabled = true; kpKirim('simpanKegiatanKalender', a);
+  } else if (x === 'hapus' && confirm('Hapus kegiatan ini?')) { el.disabled = true; kpKirim('hapusKegiatanKalender', kpEl('kp-id').value); }
+});
 </script>
 </body>
 
