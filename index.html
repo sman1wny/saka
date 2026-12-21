@@ -783,7 +783,6 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         <section id="panel-kalender" class="hidden w-full"><div id="kp-isi"></div></section>
         <!-- PANEL: LOMBA (Kebersihan & Tepat Waktu) -->
         <section id="panel-kebersihan" class="hidden space-y-5 w-full">
-          <h2 class="font-extrabold text-slate-900 text-lg leading-tight">Lomba</h2>
           <div class="flex gap-1 p-1 bg-white border border-slate-200 rounded-xl">
             <button type="button" id="lomba-tab-kebersihan" onclick="pilihTabLomba('kebersihan')" class="flex-1 py-2 rounded-lg text-xs font-bold transition bg-emerald-600 text-white">Kebersihan</button>
             <button type="button" id="lomba-tab-tepatwaktu" onclick="pilihTabLomba('tepatwaktu')" class="flex-1 py-2 rounded-lg text-xs font-bold transition text-slate-500">Tepat Waktu</button>
@@ -6399,7 +6398,8 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       ur.innerHTML = atas + ', sehingga berhasil meraih predikat <b style="color:#0E7A46;font-weight:700">' +
         (lomba.jenis === 'kebersihan' ? 'Juara Kelas Terbersih' : 'Juara Kelas Tepat Waktu') + '</b> pada ' +
         escapeHtml(lomba.namaLomba) + ' bulan <b style="font-weight:700;color:#0F6FB5">' + escapeHtml(lomba.periode) + '</b>.';
-      document.getElementById('piagam-siswa-nis-kelas').textContent = (lomba.namaLomba + ' \u2022 ' + lomba.periode).toUpperCase();
+      document.getElementById('piagam-siswa-nis-kelas').textContent = 'WALI KELAS: ' + (lomba.wali || '-') + ' \u2022 SKOR: ' +
+        (lomba.skor === undefined ? '-' : Number(lomba.skor).toFixed(2).replace('.', ',') + (lomba.jenis === 'tepatwaktu' ? '%' : ''));
     }
 
     function tombolPiagamLomba(jenis, bulan, daftarKelas) {
@@ -6422,7 +6422,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           }
           document.getElementById('piagam-nomor-seri').textContent = 'NOMOR SERI: ' + res.nomorSeri;
           lanjutkanRenderPiagam({ nama: 'Kelas ' + kelas, nis: '', kelas: kelas }, '', state.pengaturanSekolah || {}, res.kode, {
-            lomba: { jenis: jenis, namaLomba: res.namaLomba, periode: res.periode,
+            lomba: { jenis: jenis, namaLomba: res.namaLomba, periode: res.periode, wali: res.wali, skor: res.skor,
               berkas: 'Piagam_Juara_' + jenis + '_' + kelas.replace(/\s+/g, '_') + '_' + bulan + '.pdf' }
           });
         })
