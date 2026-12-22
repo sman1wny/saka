@@ -9642,7 +9642,7 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
           baris += '<tr class="bg-slate-100"><td colspan="5" class="px-3 py-2 text-xs font-black text-indigo-700">' + judul + '</td></tr>';
           kartu += '<div class="px-2 pt-2 text-xs font-black text-indigo-700">' + judul + '</div>';
         }
-        baris += '<tr class="hover:bg-slate-50"><td class="p-3 text-xs text-slate-400">' + (i + 1) + '</td><td class="p-3"><div class="flex items-center gap-3">' + avatar + identitas + '</div></td>' +
+        baris += '<tr onclick="bukaModalArsip(' + i + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();bukaModalArsip(' + i + ')}" tabindex="0" role="button" title="Lihat prestasi & pelanggaran" class="cursor-pointer hover:bg-slate-50"><td class="p-3 text-xs text-slate-400">' + (i + 1) + '</td><td class="p-3"><div class="flex items-center gap-3">' + avatar + identitas + '</div></td>' +
           '<td class="p-3 text-center text-rose-600 font-bold">' + arsEsc(s.pelanggaran) + '</td><td class="p-3 text-center text-emerald-600 font-bold">' + arsEsc(s.prestasi) + '</td><td class="p-3 text-center">' + nilai + '</td></tr>';
         // Nomor urut dalam kelas, tetap sama walau daftar sedang dicari/disaring
         const nomor = arsState.siswa.filter(function(x) { return x.kelas === s.kelas; }).indexOf(s) + 1;
