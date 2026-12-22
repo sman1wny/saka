@@ -4712,13 +4712,11 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
           renderPesan();
           const baca = idPesanDibaca();
           document.getElementById('pesan-titik').classList.toggle('hidden', semuaIdPesan().every(function(id) { return baca.indexOf(id) !== -1; }));
-          // Popup otomatis hanya sekali: saat pertama kali dibuka di perangkat ini.
-          try {
-            if (semuaIdPesan().length && !localStorage.getItem(kunciPesan('popup2'))) {
-              localStorage.setItem(kunciPesan('popup2'), '1');
-              tampilJuara(0);
-            }
-          } catch (e) {}
+          // Popup otomatis setiap kali login / aplikasi dibuka (sekali per pembukaan, tidak muncul lagi saat data dimuat ulang).
+          if (semuaIdPesan().length && !state.popupPesanSudahTampil) {
+            state.popupPesanSudahTampil = true;
+            tampilSlidePesan(0);
+          }
         })
         .withFailureHandler(function(err) { console.warn('Pesan gagal dimuat: ' + err.message); })
         .dapatkanPesan(state.user.token, state.user.peran);
@@ -4764,31 +4762,37 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       if (admin) document.getElementById('psn-motivasi').value = d.motivasiAdmin || '';
     }
 
-    // Popup prestasi juara, satu per satu. Setelah yang terakhir, tampilkan pesan lain bila ada.
-    function tampilJuara(i) {
-      const d = state.pesan;
-      const x = d.juara[i];
-      if (!x) {
-        state.slideJuara = false;
-        if (d.pengumuman.length || d.pelanggaran.length) bukaPesan(); else tutupPesan();
-        return;
-      }
-      state.slideJuara = true;
-      const lanjut = i < d.juara.length - 1 ? 'Berikutnya' : 'Selesai';
+    // Popup otomatis per jenis, bergantian: Catatan, Pengumuman, Prestasi juara. Jenis kosong dilewati.
+    function tampilSlidePesan(i, daftarSlide) {
+      const slide = daftarSlide || [
+        { judul: 'Catatan untukmu', warna: 'border-amber-200', isi: state.pesan.pelanggaran },
+        { judul: 'Pengumuman', warna: 'border-slate-200', isi: state.pesan.pengumuman },
+        { judul: 'Prestasi juara', warna: 'border-emerald-200', isi: state.pesan.juara }
+      ].filter(function(g) { return g.isi.length; });
+      const g = slide[i];
+      if (!g) return tutupPesan();
+      state.slidePesan = slide;
+      state.slideJuara = true; // agar isi popup tidak tertimpa saat data dimuat ulang
+      judulPesan(g.judul);
       document.getElementById('pesan-admin').classList.add('hidden');
-      document.getElementById('pesan-isi').innerHTML =
-        `<p class="text-xs font-bold text-slate-500">Prestasi juara ${i + 1} dari ${d.juara.length}</p>` +
-        kartuPesan(x, 'border-emerald-200') +
-        `<button type="button" onclick="tampilJuara(${i + 1})" class="w-full bg-emerald-600 text-white font-bold text-sm py-2.5 rounded-xl">${lanjut}</button>`;
+      const kotak = document.getElementById('pesan-isi');
+      kotak.innerHTML =
+        (slide.length > 1 ? `<p class="text-xs font-bold text-slate-500">${i + 1} dari ${slide.length}</p>` : '') +
+        g.isi.map(function(x) { return kartuPesan(x, g.warna); }).join('') +
+        `<button type="button" onclick="tampilSlidePesan(${i + 1}, state.slidePesan)" class="w-full bg-emerald-600 text-white font-bold text-sm py-2.5 rounded-xl">${i < slide.length - 1 ? 'Berikutnya' : 'Selesai'}</button>`;
+      kotak.parentNode.scrollTop = 0;
       document.getElementById('modal-pesan').classList.remove('hidden');
       const baca = idPesanDibaca();
-      if (baca.indexOf(x.id) === -1) baca.push(x.id);
+      g.isi.forEach(function(x) { if (baca.indexOf(x.id) === -1) baca.push(x.id); });
       try { localStorage.setItem(kunciPesan('dibaca'), JSON.stringify(baca)); } catch (e) {}
       document.getElementById('pesan-titik').classList.toggle('hidden', semuaIdPesan().every(function(id) { return baca.indexOf(id) !== -1; }));
     }
 
+    function judulPesan(teks) { document.querySelector('#modal-pesan h2').textContent = teks; }
+
     function bukaPesan() {
       state.slideJuara = false;
+      judulPesan('Pesan');
       renderPesan();
       document.getElementById('modal-pesan').classList.remove('hidden');
       try { localStorage.setItem(kunciPesan('dibaca'), JSON.stringify(semuaIdPesan())); } catch (e) {}
