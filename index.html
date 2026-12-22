@@ -7037,6 +7037,9 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       if (info.mode === 'perhatian') {
         if (header) header.className = base + 'from-rose-50 border-rose-100';
         if (icon) { icon.className = iconBase + 'bg-rose-100 text-rose-700'; icon.textContent = '⚠️'; }
+      } else if (info.mode === 'arsip') {
+        if (header) header.className = base + 'from-sky-50 border-indigo-100';
+        if (icon) { icon.className = iconBase + 'bg-indigo-100 text-indigo-700'; icon.textContent = '🗂️'; }
       } else {
         if (header) header.className = base + 'from-amber-50 border-amber-100';
         if (icon) { icon.className = iconBase + 'bg-amber-100 text-amber-700'; icon.textContent = '🏆'; }
@@ -7103,7 +7106,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       if (!s || !listEl) return;
       const semua = Array.isArray(s.riwayat) ? s.riwayat : [];
       const nPrestasi = semua.filter(function(l) { return l.tipe === 'Prestasi'; }).length;
-      const nPelanggaran = semua.length - nPrestasi;
+      const nPelanggaran = semua.filter(function(l) { return l.tipe !== 'Prestasi' && l.tipe !== 'Koreksi'; }).length;
 
       const tabs = [
         { k: 'Semua', label: 'Semua', n: semua.length, aktif: 'bg-slate-800 text-white border-slate-800' },
@@ -7119,6 +7122,12 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         }).join('');
       }
 
+      if (s.memuat || s.galat) {
+        if (tabsEl) tabsEl.innerHTML = '';
+        listEl.innerHTML = '<div class="text-center text-xs font-semibold py-8 ' + (s.galat ? 'text-rose-600' : 'text-slate-400') + '">' + escapeHtml(s.galat || 'Memuat riwayat...') + '</div>';
+        return;
+      }
+
       const tampil = semua.filter(function(l) { return teladanModalFilter === 'Semua' || l.tipe === teladanModalFilter; });
       if (tampil.length === 0) {
         listEl.innerHTML = '<div class="text-center text-xs text-slate-400 font-semibold py-8">Belum ada catatan ' + (teladanModalFilter === 'Semua' ? '' : teladanModalFilter.toLowerCase() + ' ') + 'pada semester ini.</div>';
@@ -7126,6 +7135,14 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       }
       listEl.innerHTML = tampil.map(function(l) {
         const prestasi = l.tipe === 'Prestasi';
+        if (l.tipe === 'Koreksi') {
+          return '<div class="flex items-start gap-3 rounded-xl border px-3 py-2.5 bg-slate-50 border-slate-200">' +
+            '<span class="mt-0.5 w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center text-sm bg-slate-200 text-slate-600">✏️</span>' +
+            '<div class="min-w-0 flex-1"><p class="text-xs font-extrabold text-slate-800 break-words leading-snug">' + escapeHtml(l.aktivitas || 'Koreksi') + '</p>' +
+            '<p class="text-[10px] font-semibold text-slate-400 mt-0.5">' + escapeHtml(l.tanggal || '-') + '</p>' +
+            ((l.catatan && l.catatan !== '-') ? '<p class="text-[10px] sm:text-[11px] text-slate-500 mt-1 break-words leading-snug">' + escapeHtml(l.catatan) + '</p>' : '') +
+            '</div><span class="flex-shrink-0 px-2 py-1 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-200 text-slate-700">+' + escapeHtml(String(l.poin)) + '</span></div>';
+        }
         return '<div class="flex items-start gap-3 rounded-xl border px-3 py-2.5 ' + (prestasi ? 'bg-emerald-50/60 border-emerald-100' : 'bg-rose-50/60 border-rose-100') + '">' +
           '<span class="mt-0.5 w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center text-sm ' + (prestasi ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700') + '">' + (prestasi ? '🏅' : '⚠️') + '</span>' +
           '<div class="min-w-0 flex-1">' +
@@ -9474,7 +9491,7 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
     }
 
     // ===== ARSIP SEMESTER (hanya baca) =====
-    const arsState = { daftar: [], dimuat: false, kode: '', tampilan: 'siswa', siswa: [], halaman: 1, jumlahHalaman: 1, total: 0, timer: null };
+    const arsState = { daftar: [], dimuat: false, kode: '', tampilan: 'siswa', siswa: [], tampilSiswa: [], riwayat: {}, foto: {}, antreanFoto: [], prosesFoto: {}, pengamatFoto: null, halaman: 1, jumlahHalaman: 1, total: 0, timer: null };
 
     function arsEsc(t) {
       if (t === null || t === undefined) return '';
@@ -9497,6 +9514,8 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
       if (arsState.dimuat && !paksa) return;
       if (!document.getElementById('ars-semester')) return;
       arsStatus('Memuat daftar arsip...');
+      arsState.riwayat = {};
+      arsState.foto = {};
       google.script.run
         .withSuccessHandler(function(res) {
           arsState.daftar = res.daftar || [];
@@ -9517,6 +9536,7 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
     function ubahSemesterArsip() {
       arsState.kode = document.getElementById('ars-semester').value;
       arsState.siswa = [];
+      arsState.riwayat = {};
       arsKosongkan();
       document.getElementById('ars-kelas').innerHTML = '<option value="">Semua kelas</option>';
       if (!arsState.kode) { arsStatus('Pilih semester untuk melihat arsipnya.'); return; }
@@ -9597,16 +9617,128 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
         }
         baris += '<tr class="hover:bg-slate-50"><td class="p-3 text-xs text-slate-400">' + (i + 1) + '</td><td class="p-3"><div class="flex items-center gap-3">' + avatar + identitas + '</div></td>' +
           '<td class="p-3 text-center text-rose-600 font-bold">' + arsEsc(s.pelanggaran) + '</td><td class="p-3 text-center text-emerald-600 font-bold">' + arsEsc(s.prestasi) + '</td><td class="p-3 text-center">' + nilai + '</td></tr>';
-        kartu += '<div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200">' + avatar +
-          '<div class="flex-1 min-w-0">' + identitas + '<div class="mt-1 text-[10px] font-bold">' + rincian + '</div></div>' + nilai + '</div>';
+        // Nomor urut dalam kelas, tetap sama walau daftar sedang dicari/disaring
+        const nomor = arsState.siswa.filter(function(x) { return x.kelas === s.kelas; }).indexOf(s) + 1;
+        // Kartu HP: ringkas, diketuk untuk membuka riwayat prestasi & pelanggaran
+        kartu += '<button type="button" onclick="bukaModalArsip(' + i + ')" title="Lihat prestasi & pelanggaran" class="flex items-center gap-2.5 w-full text-left px-2.5 py-2 bg-white rounded-xl border border-slate-200 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-indigo-500/15 transition cursor-pointer">' +
+          '<span class="ars-foto flex items-center justify-center h-8 w-8 shrink-0 overflow-hidden rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-black" data-nis="' + arsEsc(s.nis) + '" data-nomor="' + nomor + '">' + nomor + '</span>' +
+          '<span class="block flex-1 min-w-0">' +
+            '<span class="block text-xs leading-snug font-extrabold text-slate-900 break-words">' + arsEsc(s.nama) + status + '</span>' +
+            '<span class="block text-[10px] leading-snug text-slate-400 font-semibold">NIS: ' + arsEsc(s.nis) + '</span>' +
+            '<span class="block text-[10px] leading-snug font-bold">' + rincian + '</span>' +
+          '</span>' +
+          '<span class="shrink-0 min-w-[40px] text-center px-2 py-0.5 rounded-full border text-xs font-black ' + warna + '">' + arsEsc(s.total) + '</span></button>';
       });
       const html = '<div class="hidden md:block"><table class="w-full text-left border-collapse"><thead class="bg-slate-50 border-b border-slate-200"><tr class="text-slate-500 font-extrabold text-xs uppercase tracking-wider">' +
         '<th class="p-3 w-12">No</th><th class="p-3">Siswa</th><th class="p-3 text-center">Pelanggaran</th><th class="p-3 text-center">Prestasi</th><th class="p-3 text-center">Poin Akhir</th></tr></thead>' +
         '<tbody class="text-sm divide-y divide-slate-100">' + baris + '</tbody></table></div>' +
-        '<div class="grid grid-cols-1 gap-2 p-2 md:hidden">' + kartu + '</div>';
+        '<div class="grid grid-cols-1 gap-1.5 p-1.5 md:hidden">' + kartu + '</div>';
+      arsState.tampilSiswa = tampil;
       h.innerHTML = html;
       h.classList.remove('hidden');
+      pantauFotoArsip();
       arsStatus(hasil.length + ' siswa' + (hasil.length > batas ? ' (menampilkan ' + batas + ' pertama, persempit dengan filter)' : '') + ' \u2022 ' + arsState.kode.split('_')[0] + ' ' + arsState.kode.split('_')[1] + '/' + arsState.kode.split('_')[2]);
+    }
+
+    // ===== PAS FOTO PADA KARTU ARSIP =====
+    // Foto diambil satu per satu hanya untuk kartu yang terlihat, paling banyak 2 permintaan sekaligus.
+    function pasangFotoArsip(el) {
+      const link = arsState.foto[el.getAttribute('data-nis')];
+      if (!link) return;
+      const img = document.createElement('img');
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      img.className = 'w-full h-full object-cover';
+      img.onerror = function() { el.textContent = el.getAttribute('data-nomor'); };
+      img.src = kecilkanLink(link, 120);
+      el.textContent = '';
+      el.appendChild(img);
+    }
+
+    function pantauFotoArsip() {
+      if (arsState.pengamatFoto) arsState.pengamatFoto.disconnect();
+      arsState.antreanFoto = [];
+      const kotak = document.querySelectorAll('#ars-hasil .ars-foto');
+      if (!window.IntersectionObserver) return;
+      arsState.pengamatFoto = new IntersectionObserver(function(entri) {
+        entri.forEach(function(e) {
+          const nis = e.target.getAttribute('data-nis');
+          const antre = arsState.antreanFoto.indexOf(nis);
+          // Kartu yang sudah terlewat dikeluarkan dari antrean
+          if (!e.isIntersecting) { if (antre > -1) arsState.antreanFoto.splice(antre, 1); return; }
+          if (arsState.foto[nis] !== undefined) { pasangFotoArsip(e.target); return; }
+          if (antre === -1 && !arsState.prosesFoto[nis]) arsState.antreanFoto.push(nis);
+        });
+        jalankanAntreanFoto();
+      });
+      kotak.forEach(function(el) { arsState.pengamatFoto.observe(el); });
+    }
+
+    function jalankanAntreanFoto() {
+      while (Object.keys(arsState.prosesFoto).length < 2 && arsState.antreanFoto.length) {
+        ambilFotoArsip(arsState.antreanFoto.shift());
+      }
+    }
+
+    function ambilFotoArsip(nis) {
+      arsState.prosesFoto[nis] = true;
+      function selesai(link) {
+        delete arsState.prosesFoto[nis];
+        if (link !== null) arsState.foto[nis] = link;
+        document.querySelectorAll('#ars-hasil .ars-foto').forEach(function(el) {
+          if (el.getAttribute('data-nis') === nis) pasangFotoArsip(el);
+        });
+        jalankanAntreanFoto();
+      }
+      google.script.run
+        .withSuccessHandler(function(res) { selesai((res && res.biodata && res.biodata.fotoSiswa) || ''); })
+        .withFailureHandler(function() { selesai(null); })
+        .dapatkanDetailSiswa(nis, state.user.token, state.user.peran);
+    }
+
+    // ===== POPUP RIWAYAT SISWA PADA ARSIP =====
+    function bukaModalArsip(i) {
+      const s = (arsState.tampilSiswa || [])[i];
+      if (!s) return;
+      const kode = arsState.kode;
+      const bagian = kode.split('_');
+      const nis = String(s.nis).trim();
+      const kunci = kode + '|' + nis;
+      const info = {
+        mode: 'arsip', label: 'Arsip ' + bagian[0] + ' ' + bagian[1] + '/' + bagian[2],
+        nama: s.nama, kelas: s.kelas, poin: s.total,
+        prestasi: Math.abs(Number(s.prestasi) || 0), pelanggaran: Math.abs(Number(s.pelanggaran) || 0),
+        riwayat: arsState.riwayat[kunci] || [], memuat: !arsState.riwayat[kunci]
+      };
+      tampilkanModalRiwayat(info);
+      if (!info.memuat) return;
+
+      const kumpul = [];
+      // Perbarui popup hanya jika masih menampilkan siswa yang sama
+      function tampilkan() { if (teladanModalData === info) renderRiwayatTeladan(); }
+      function ambil(halaman) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            (res.rows || []).forEach(function(r) {
+              // Pencarian server bisa mencocokkan sebagian; pastikan NIS persis (termasuk catatan kelompok)
+              const cocok = String(r.nis || '').split(',').some(function(n) { return n.trim() === nis; });
+              if (cocok) kumpul.push({ tanggal: r.tanggal, aktivitas: r.aktivitas, tipe: r.tipe, poin: Math.abs(Number(r.poin) || 0), catatan: r.catatan });
+            });
+            if (teladanModalData !== info) return;
+            if (halaman < res.jumlahHalaman) { ambil(halaman + 1); return; }
+            arsState.riwayat[kunci] = kumpul;
+            info.riwayat = kumpul;
+            info.memuat = false;
+            tampilkan();
+          })
+          .withFailureHandler(function(err) {
+            info.memuat = false;
+            info.galat = 'Gagal memuat riwayat: ' + err.message + '. Tutup lalu ketuk lagi untuk mencoba.';
+            tampilkan();
+          })
+          .dapatkanLogArsipSemester(state.user.token, state.user.peran, kode, { cari: nis, tipe: 'Semua', kelas: '', halaman: halaman });
+      }
+      ambil(1);
     }
 
     function muatLogArsip(halaman) {
