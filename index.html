@@ -2340,9 +2340,29 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
               </div>
             </div>
 
-            <div class="flex gap-2 mb-4">
-              <button type="button" id="ars-btn-siswa" onclick="ubahTampilanArsip('siswa')" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white">Poin Akhir Siswa</button>
-              <button type="button" id="ars-btn-log" onclick="ubahTampilanArsip('log')" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Log Poin</button>
+            <div id="ars-bar" class="flex flex-wrap items-center justify-between gap-2 mb-4" style="scroll-margin-top:12px">
+              <div class="flex gap-2">
+                <button type="button" id="ars-btn-siswa" onclick="ubahTampilanArsip('siswa')" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white">Poin Akhir Siswa</button>
+                <button type="button" id="ars-btn-log" onclick="ubahTampilanArsip('log')" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Log Poin</button>
+              </div>
+              <div id="wrapper-ekspor-arsip" class="hidden relative">
+                <button type="button" id="btn-ekspor-arsip" onclick="toggleMenuEksporArsip()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs transition active:scale-95 flex items-center justify-center space-x-1.5 disabled:opacity-40">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span id="ars-ekspor-teks">Ekspor</span>
+                  <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                </button>
+                <div id="menu-ekspor-arsip" class="hidden absolute right-0 top-full mt-2 w-44 bg-white border border-slate-200 rounded-xl shadow-xl z-30 overflow-hidden">
+                  <button type="button" onclick="eksporArsip('pdf')" class="w-full text-left px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center space-x-2 transition-colors">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-rose-500 flex-shrink-0"></i><span>Ekspor PDF</span>
+                  </button>
+                  <button type="button" onclick="eksporArsip('word')" class="w-full text-left px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center space-x-2 border-t border-slate-100 transition-colors">
+                    <i data-lucide="file-type-2" class="w-3.5 h-3.5 text-blue-500 flex-shrink-0"></i><span>Ekspor Word</span>
+                  </button>
+                  <button type="button" onclick="eksporArsip('excel')" class="w-full text-left px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center space-x-2 border-t border-slate-100 transition-colors">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0"></i><span>Ekspor Excel</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             <p id="ars-status" class="text-xs font-semibold text-slate-400 mb-3">Memuat daftar arsip...</p>
@@ -9504,6 +9524,7 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
       el.className = 'text-xs font-semibold mb-3 ' + (galat ? 'text-rose-600' : 'text-slate-400');
     }
     function arsKosongkan() {
+      arsTampilEkspor(false);
       const h = document.getElementById('ars-hasil');
       if (h) { h.innerHTML = ''; h.classList.add('hidden'); }
       const p = document.getElementById('ars-paging');
@@ -9538,6 +9559,7 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
       arsState.siswa = [];
       arsState.riwayat = {};
       arsKosongkan();
+      arsState.gulir = !!arsState.kode;
       document.getElementById('ars-kelas').innerHTML = '<option value="">Semua kelas</option>';
       if (!arsState.kode) { arsStatus('Pilih semester untuk melihat arsipnya.'); return; }
       muatRingkasanArsip(function() { if (arsState.tampilan === 'log') muatLogArsip(1); });
@@ -9577,18 +9599,23 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
         .dapatkanRingkasanArsipSemester(state.user.token, state.user.peran, arsState.kode);
     }
 
-    function renderArsipSiswa() {
+    function arsSaringSiswa() {
       const kelas = document.getElementById('ars-kelas').value;
       const cari = document.getElementById('ars-cari').value.trim().toLowerCase();
-      const hasil = arsState.siswa.filter(function(s) {
+      return arsState.siswa.filter(function(s) {
         if (kelas && s.kelas !== kelas) return false;
         if (cari && (s.nama + ' ' + s.nis).toLowerCase().indexOf(cari) === -1) return false;
         return true;
       });
+    }
+
+    function renderArsipSiswa() {
+      const hasil = arsSaringSiswa();
       const h = document.getElementById('ars-hasil');
       document.getElementById('ars-paging').classList.add('hidden');
       document.getElementById('ars-paging').classList.remove('flex');
       if (!hasil.length) {
+        arsTampilEkspor(false);
         h.innerHTML = '';
         h.classList.add('hidden');
         arsStatus(arsState.siswa.length ? 'Tidak ada siswa yang cocok dengan filter.' : 'Tidak ada data siswa yang dapat Anda lihat pada arsip ini.');
@@ -9636,8 +9663,10 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
       arsState.tampilSiswa = tampil;
       h.innerHTML = html;
       h.classList.remove('hidden');
+      arsTampilEkspor(true);
       pantauFotoArsip();
       arsStatus(hasil.length + ' siswa' + (hasil.length > batas ? ' (menampilkan ' + batas + ' pertama, persempit dengan filter)' : '') + ' \u2022 ' + arsState.kode.split('_')[0] + ' ' + arsState.kode.split('_')[1] + '/' + arsState.kode.split('_')[2]);
+      arsGulirKeHasil();
     }
 
     // ===== PAS FOTO PADA KARTU ARSIP =====
@@ -9775,10 +9804,12 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
       const h = document.getElementById('ars-hasil');
       const p = document.getElementById('ars-paging');
       if (!res.rows.length) {
+        arsTampilEkspor(false);
         h.innerHTML = '';
         h.classList.add('hidden');
         p.classList.add('hidden'); p.classList.remove('flex');
         arsStatus('Tidak ada log yang cocok dengan filter.');
+        arsGulirKeHasil();
         return;
       }
       let baris = '';
@@ -9818,10 +9849,112 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
       h.classList.remove('hidden');
       deferLucide();
       arsStatus(res.total + ' log ditemukan');
+      arsTampilEkspor(true);
       p.classList.remove('hidden'); p.classList.add('flex');
       document.getElementById('ars-paging-info').textContent = 'Halaman ' + res.halaman + ' dari ' + res.jumlahHalaman;
       document.getElementById('ars-prev').disabled = res.halaman <= 1;
       document.getElementById('ars-next').disabled = res.halaman >= res.jumlahHalaman;
+      arsGulirKeHasil();
+    }
+
+    // Di HP, daftar berada di bawah form filter: geser layar ke sana setelah semester dipilih.
+    function arsGulirKeHasil() {
+      if (!arsState.gulir) return;
+      arsState.gulir = false;
+      if (!window.matchMedia('(max-width: 767px)').matches) return;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      setTimeout(function() {
+        document.getElementById('ars-bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 250);
+    }
+
+    // ===== EKSPOR ARSIP (PDF/Word/Excel) =====
+    function arsTampilEkspor(tampil) {
+      const w = document.getElementById('wrapper-ekspor-arsip');
+      if (w) w.classList.toggle('hidden', !tampil);
+      const m = document.getElementById('menu-ekspor-arsip');
+      if (m) m.classList.add('hidden');
+    }
+    function toggleMenuEksporArsip() {
+      document.getElementById('menu-ekspor-arsip').classList.toggle('hidden');
+    }
+    document.addEventListener('click', function(e) {
+      const w = document.getElementById('wrapper-ekspor-arsip');
+      if (w && !w.contains(e.target)) document.getElementById('menu-ekspor-arsip').classList.add('hidden');
+    });
+
+    function eksporArsip(format) {
+      document.getElementById('menu-ekspor-arsip').classList.add('hidden');
+      const kode = arsState.kode;
+      if (!kode) return;
+      const bagian = kode.split('_');
+      const semester = bagian[0] + ' ' + bagian[1] + '/' + bagian[2];
+      const kelas = document.getElementById('ars-kelas').value;
+      const cari = document.getElementById('ars-cari').value.trim();
+      const tipe = document.getElementById('ars-tipe').value;
+      const modeLog = arsState.tampilan === 'log';
+      const subjudul = 'Semester ' + semester + (kelas ? ' — Kelas: ' + kelas : '') + (cari ? ' — Pencarian: ' + cari : '') +
+        (modeLog && tipe !== 'Semua' ? ' — Jenis: ' + tipe : '');
+      const namaFile = ('Arsip_' + (modeLog ? 'Log_Poin' : 'Poin_Akhir') + '_' + kode + (kelas ? '_' + kelas : '') +
+        (modeLog && tipe !== 'Semua' ? '_' + tipe : '')).replace(/[\\/:*?"<>|\s]+/g, '_');
+
+      function tulis(judul, namaSheet, kolom, baris, opsi) {
+        if (format === 'pdf') eksporTabelKePDF(judul, subjudul, kolom, baris, namaFile, opsi);
+        else if (format === 'word') eksporTabelKeWord(judul, subjudul, kolom, baris, namaFile, opsi);
+        else eksporTabelKeExcel(namaSheet, kolom, baris, namaFile, opsi);
+      }
+
+      if (!modeLog) {
+        // Semua siswa sesuai filter (tidak dibatasi 500 seperti tampilan layar)
+        const baris = arsSaringSiswa().map(function(s, i) {
+          return [i + 1, s.kelas || '-', s.nis, s.nama + (s.status !== 'Aktif' ? ' (' + s.status + ')' : ''), s.pelanggaran, s.prestasi, s.total];
+        });
+        if (!baris.length) { tampilkanNotif('Tidak ada data untuk diekspor.', 'warning'); return; }
+        tulis('Arsip Poin Akhir Siswa SAKA SMANWAY', 'Poin Akhir', ['No', 'Kelas', 'NIS', 'Nama Siswa', 'Pelanggaran', 'Prestasi', 'Poin Akhir'], baris,
+          { lebarKolom: [6, 10, 14, 34, 12, 12, 12] });
+        return;
+      }
+
+      // Log: ambil SEMUA halaman sesuai filter, bukan hanya 50 yang tampil
+      const tombol = document.getElementById('btn-ekspor-arsip');
+      const teks = document.getElementById('ars-ekspor-teks');
+      const filter = { cari: cari, tipe: tipe, kelas: kelas, semua: true };
+      const kumpul = [];
+      tombol.disabled = true;
+      teks.textContent = 'Menyiapkan...';
+      function selesai() { tombol.disabled = false; teks.textContent = 'Ekspor'; }
+      function ambil(halaman) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            Array.prototype.push.apply(kumpul, res.rows || []);
+            if (res.halaman < res.jumlahHalaman) {
+              teks.textContent = 'Menyiapkan ' + Math.round(res.halaman / res.jumlahHalaman * 100) + '%';
+              ambil(res.halaman + 1);
+              return;
+            }
+            selesai();
+            if (!kumpul.length) { tampilkanNotif('Tidak ada data untuk diekspor.', 'warning'); return; }
+            const baris = kumpul.map(function(r) {
+              const banyak = jumlahAnggota(r.nis) > 1;
+              return [
+                r.tanggal,
+                (format !== 'excel' && banyak) ? jumlahAnggota(r.nis) + ' siswa' : r.nis,
+                r.nama + (r.kelas ? ' (' + r.kelas + ')' : ''),
+                r.aktivitas,
+                r.tipe,
+                r.poin,
+                r.penilai || 'Sistem',
+                r.catatan || '-',
+                (r.linkFoto && r.linkFoto !== '-') ? r.linkFoto : '-'
+              ];
+            });
+            tulis('Arsip Log Poin SAKA SMANWAY', 'Log Poin', ['Tanggal', 'NIS', 'Nama Siswa (Kelas)', 'Aktivitas', 'Tipe', 'Poin', 'Penilai', 'Catatan', 'Link Bukti'], baris,
+              { lebarKolom: [8, 6, 27, 11, 9, 5, 9, 18, 7], kolomLink: { index: 8, label: 'Lihat Bukti' } });
+          })
+          .withFailureHandler(function(err) { selesai(); tampilkanNotif('Gagal mengekspor log: ' + err.message, 'error'); })
+          .dapatkanLogArsipSemester(state.user.token, state.user.peran, kode, Object.assign({ halaman: halaman }, filter));
+      }
+      ambil(1);
     }
 
     function gantiHalamanArsip(arah) {
