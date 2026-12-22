@@ -9611,6 +9611,16 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
         });
     }
 
+    // Bukti pada arsip: foto dan PDF sama-sama berupa tombol. Ketuk untuk membuka.
+    function arsBuktiHtml(link) {
+      if (!link || link === '-' || !/^https:\/\/[^"'<>\\\s]+$/.test(link)) return '';
+      const buka = 'type="button" data-link="' + arsEsc(link) + '" onclick="tampilkanFotoBukti(this.dataset.link)"';
+      if (iniLinkBuktiPdf(link)) {
+        return '<button ' + buka + ' class="inline-flex items-center gap-1.5 mt-2 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-black"><i data-lucide="file-text" class="w-4 h-4"></i><span>Lihat Bukti PDF</span></button>';
+      }
+      return '<button ' + buka + ' class="inline-flex items-center gap-1.5 mt-2 px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 text-[11px] font-black"><i data-lucide="image" class="w-4 h-4"></i><span>Lihat Bukti Foto</span></button>';
+    }
+
     function renderArsipLog(res) {
       const h = document.getElementById('ars-hasil');
       const p = document.getElementById('ars-paging');
@@ -9621,20 +9631,42 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
         arsStatus('Tidak ada log yang cocok dengan filter.');
         return;
       }
-      let html = '<table class="w-full text-left border-collapse"><thead class="bg-slate-50 border-b border-slate-200"><tr class="text-slate-500 font-extrabold text-xs uppercase tracking-wider">' +
-        '<th class="p-3">Waktu</th><th class="p-3">Siswa</th><th class="p-3">Kelas</th><th class="p-3">Aktivitas</th><th class="p-3">Tipe</th><th class="p-3 text-center">Poin</th><th class="p-3">Catatan</th><th class="p-3">Penilai</th></tr></thead>' +
-        '<tbody class="text-sm text-slate-600 divide-y divide-slate-100">';
+      let baris = '';
+      let kartu = '';
       res.rows.forEach(function(r) {
-        const warna = r.tipe === 'Prestasi' ? 'text-emerald-600' : 'text-rose-600';
-        html += '<tr><td class="p-3 whitespace-nowrap">' + arsEsc(r.tanggal) + '</td>' +
-          '<td class="p-3"><div class="font-semibold text-slate-800">' + arsEsc(r.nama) + '</div><div class="text-[11px] text-slate-400">' + arsEsc(r.nis) + '</div></td>' +
-          '<td class="p-3">' + arsEsc(r.kelas || '-') + '</td><td class="p-3">' + arsEsc(r.aktivitas) + '</td>' +
-          '<td class="p-3 font-bold ' + warna + '">' + arsEsc(r.tipe) + '</td><td class="p-3 text-center font-extrabold ' + warna + '">' + arsEsc(r.poin) + '</td>' +
-          '<td class="p-3">' + arsEsc(r.catatan || '-') + '</td><td class="p-3">' + arsEsc(r.penilai) + '</td></tr>';
+        const gaya = r.tipe === 'Pelanggaran' ? ['bg-rose-50 border-rose-100 text-rose-700', 'text-rose-600', '-']
+          : (r.tipe === 'Koreksi' ? ['bg-slate-100 border-slate-200 text-slate-600', 'text-slate-500', '+']
+          : ['bg-emerald-50 border-emerald-100 text-emerald-700', 'text-emerald-600', '+']);
+        const lencana = '<span class="px-2.5 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider ' + gaya[0] + '">' + arsEsc(r.tipe) + '</span>';
+        const poin = gaya[2] + Math.abs(Number(r.poin) || 0);
+        const jumlah = jumlahAnggota(r.nis);
+        const nama = '<div class="font-extrabold text-slate-900' + (jumlah > 1 ? ' max-h-28 overflow-y-auto text-[11px]' : '') + '">' + arsEsc(r.nama) + '</div>';
+        const identitas = (jumlah > 1 ? jumlah + ' siswa' : 'NIS: ' + arsEsc(r.nis)) + ' <span class="text-indigo-600">(' + arsEsc(r.kelas || '-') + ')</span>';
+        const bukti = arsBuktiHtml(r.linkFoto);
+        const catatan = r.catatan && r.catatan !== '-' ? r.catatan : '';
+
+        baris += '<tr class="hover:bg-slate-50">' +
+          '<td class="p-4 whitespace-nowrap"><div class="flex flex-col items-start gap-1.5"><span class="text-xs text-slate-400">' + formatWaktuSebarisHtml(r.tanggal) + '</span>' + lencana +
+          '<span class="font-black text-sm ' + gaya[1] + '">' + poin + ' <span class="text-[10px] text-slate-400 font-bold">poin</span></span></div></td>' +
+          '<td class="p-4">' + nama + '<div class="text-xs text-slate-400 mt-0.5">' + identitas + '</div></td>' +
+          '<td class="p-4 text-slate-600 font-bold max-w-xs break-words"><div>' + arsEsc(r.aktivitas) + '</div>' + bukti + '</td>' +
+          '<td class="p-4 text-xs text-slate-500 italic font-medium break-words">' + arsEsc(catatan || '-') + '</td>' +
+          '<td class="p-4 text-xs font-bold text-slate-700">' + arsEsc(r.penilai) + '</td></tr>';
+
+        kartu += '<div class="p-4 bg-white rounded-2xl border border-slate-200/60 text-xs flex justify-between items-start gap-3 shadow-sm">' +
+          '<div class="space-y-1.5 flex-1 min-w-0">' + nama +
+          '<div class="text-[10px] text-slate-400 font-semibold">' + identitas + ' \u2022 ' + arsEsc(r.tanggal) + '</div>' +
+          '<p class="text-slate-600 font-bold break-words">' + arsEsc(r.aktivitas) + '</p>' + bukti +
+          (catatan ? '<p class="italic text-slate-500 bg-slate-50 p-2 rounded-xl break-words font-semibold">' + arsEsc(catatan) + '</p>' : '') +
+          '<p class="text-[10px] text-slate-400 font-semibold">Oleh: <span class="text-slate-600">' + arsEsc(r.penilai) + '</span></p></div>' +
+          '<span class="px-2 py-1 rounded-full border text-[10px] font-black ' + gaya[0] + '">' + poin + '</span></div>';
       });
-      html += '</tbody></table>';
-      h.innerHTML = html;
+      h.innerHTML = '<div class="hidden md:block"><table class="w-full text-left border-collapse"><thead class="bg-slate-50 border-b border-slate-200"><tr class="text-slate-500 font-extrabold text-xs uppercase tracking-wider">' +
+        '<th class="p-4 w-36">Waktu / Tipe / Poin</th><th class="p-4">Siswa (NIS)</th><th class="p-4">Aktivitas</th><th class="p-4">Catatan</th><th class="p-4">Penilai</th></tr></thead>' +
+        '<tbody class="text-sm font-semibold divide-y divide-slate-100">' + baris + '</tbody></table></div>' +
+        '<div class="grid grid-cols-1 gap-3 p-2 md:hidden">' + kartu + '</div>';
       h.classList.remove('hidden');
+      deferLucide();
       arsStatus(res.total + ' log ditemukan');
       p.classList.remove('hidden'); p.classList.add('flex');
       document.getElementById('ars-paging-info').textContent = 'Halaman ' + res.halaman + ' dari ' + res.jumlahHalaman;
