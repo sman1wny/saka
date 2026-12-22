@@ -9576,16 +9576,34 @@ _Sahabat Karakter SMAN 1 Wanayasa_`;
       }
       const batas = 500;
       const tampil = hasil.slice(0, batas);
-      let html = '<table class="w-full text-left border-collapse"><thead class="bg-slate-50 border-b border-slate-200"><tr class="text-slate-500 font-extrabold text-xs uppercase tracking-wider">' +
-        '<th class="p-3">No</th><th class="p-3">NIS</th><th class="p-3">Nama</th><th class="p-3">Kelas</th>' +
-        '<th class="p-3 text-center">Pelanggaran</th><th class="p-3 text-center">Prestasi</th><th class="p-3 text-center">Poin Akhir</th><th class="p-3">Status</th></tr></thead>' +
-        '<tbody class="text-sm text-slate-600 divide-y divide-slate-100">';
+      let baris = '';
+      let kartu = '';
+      let kelasLalu = null;
       tampil.forEach(function(s, i) {
-        html += '<tr><td class="p-3">' + (i + 1) + '</td><td class="p-3">' + arsEsc(s.nis) + '</td><td class="p-3 font-semibold text-slate-800">' + arsEsc(s.nama) + '</td><td class="p-3">' + arsEsc(s.kelas) + '</td>' +
-          '<td class="p-3 text-center text-rose-600 font-bold">' + arsEsc(s.pelanggaran) + '</td><td class="p-3 text-center text-emerald-600 font-bold">' + arsEsc(s.prestasi) + '</td>' +
-          '<td class="p-3 text-center font-extrabold text-slate-800">' + arsEsc(s.total) + '</td><td class="p-3">' + arsEsc(s.status) + '</td></tr>';
+        const total = Number(s.total);
+        const warna = total < 75 ? 'bg-rose-50 border-rose-200 text-rose-700' : (total < 100 ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700');
+        const inisial = String(s.nama).trim().split(/\s+/).slice(0, 2).map(function(k) { return k.charAt(0); }).join('').toUpperCase();
+        const avatar = '<span class="flex items-center justify-center h-9 w-9 shrink-0 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black">' + arsEsc(inisial) + '</span>';
+        const status = s.status !== 'Aktif' ? '<span class="ml-1.5 px-1.5 py-0.5 rounded border bg-amber-50 border-amber-200 text-amber-700 text-[10px] font-black">' + arsEsc(s.status) + '</span>' : '';
+        const identitas = '<div class="min-w-0"><div class="font-extrabold text-slate-900 break-words">' + arsEsc(s.nama) + status + '</div><div class="text-[11px] text-slate-400 font-semibold">NIS: ' + arsEsc(s.nis) + '</div></div>';
+        const rincian = '<span class="text-rose-600">Pelanggaran ' + arsEsc(s.pelanggaran) + '</span> <span class="ml-2 text-emerald-600">Prestasi ' + arsEsc(s.prestasi) + '</span>';
+        const nilai = '<span class="inline-block min-w-[40px] text-center px-3 py-1 rounded-full border text-sm font-black ' + warna + '">' + arsEsc(s.total) + '</span>';
+        // Pemisah per kelas (data dari server sudah urut kelas lalu nama)
+        if (s.kelas !== kelasLalu) {
+          kelasLalu = s.kelas;
+          const judul = 'Kelas ' + arsEsc(s.kelas || '-') + ' \u2022 ' + hasil.filter(function(x) { return x.kelas === s.kelas; }).length + ' siswa';
+          baris += '<tr class="bg-slate-100"><td colspan="5" class="px-3 py-2 text-xs font-black text-indigo-700">' + judul + '</td></tr>';
+          kartu += '<div class="px-2 pt-2 text-xs font-black text-indigo-700">' + judul + '</div>';
+        }
+        baris += '<tr class="hover:bg-slate-50"><td class="p-3 text-xs text-slate-400">' + (i + 1) + '</td><td class="p-3"><div class="flex items-center gap-3">' + avatar + identitas + '</div></td>' +
+          '<td class="p-3 text-center text-rose-600 font-bold">' + arsEsc(s.pelanggaran) + '</td><td class="p-3 text-center text-emerald-600 font-bold">' + arsEsc(s.prestasi) + '</td><td class="p-3 text-center">' + nilai + '</td></tr>';
+        kartu += '<div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200">' + avatar +
+          '<div class="flex-1 min-w-0">' + identitas + '<div class="mt-1 text-[10px] font-bold">' + rincian + '</div></div>' + nilai + '</div>';
       });
-      html += '</tbody></table>';
+      const html = '<div class="hidden md:block"><table class="w-full text-left border-collapse"><thead class="bg-slate-50 border-b border-slate-200"><tr class="text-slate-500 font-extrabold text-xs uppercase tracking-wider">' +
+        '<th class="p-3 w-12">No</th><th class="p-3">Siswa</th><th class="p-3 text-center">Pelanggaran</th><th class="p-3 text-center">Prestasi</th><th class="p-3 text-center">Poin Akhir</th></tr></thead>' +
+        '<tbody class="text-sm divide-y divide-slate-100">' + baris + '</tbody></table></div>' +
+        '<div class="grid grid-cols-1 gap-2 p-2 md:hidden">' + kartu + '</div>';
       h.innerHTML = html;
       h.classList.remove('hidden');
       arsStatus(hasil.length + ' siswa' + (hasil.length > batas ? ' (menampilkan ' + batas + ' pertama, persempit dengan filter)' : '') + ' \u2022 ' + arsState.kode.split('_')[0] + ' ' + arsState.kode.split('_')[1] + '/' + arsState.kode.split('_')[2]);
