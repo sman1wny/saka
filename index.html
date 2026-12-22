@@ -13321,6 +13321,7 @@ function kbsRiwayat(d) {
     }
     return janji[k];
   }
+  window.muatPustaka = muat;
   function bungkus(nama, kunci) {
     var asli = window[nama];
     if (typeof asli !== 'function') return;
@@ -13412,7 +13413,7 @@ const KP = { data: null, ta: (new Date().getMonth() >= 6 ? 0 : -1) + new Date().
 const KP_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const KP_AWAL = [['Kegiatan Sekolah','#2563eb'],['Libur','#dc2626'],['Ujian','#d97706'],['Semester','#7c3aed'],['Lainnya','#64748b']];
 const kpEl = id => document.getElementById(id);
-const kpAdmin = () => !!(KP.data && KP.data.bolehUbah);
+const kpAdmin = () => !!(KP.data && state.user && state.user.peran === 'Admin');
 const kpIso = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
 const kpKategori = () => KP.data.kategori.length ? KP.data.kategori : KP_AWAL.map(k => ({ nama: k[0], warna: k[1] }));
 const kpWarna = n => { const k = kpKategori().find(x => x.nama === n); return k && /^#[0-9a-f]{6}$/i.test(k.warna) ? k.warna : '#64748b'; };
@@ -13473,10 +13474,93 @@ function kpGambar() {
   }
   kpEl('kp-isi').innerHTML = '<div class="kp-kartu"><div class="kp-baris">' + btn('mundur', '‹') + '<b>TA ' + KP.ta + '/' + (KP.ta + 1) + '</b>' + btn('maju', '›') +
     btn('ganjil', 'Ganjil', KP.smt === 'ganjil') + btn('genap', 'Genap', KP.smt === 'genap') + btn('penuh', 'Satu Tahun', KP.smt === 'penuh') + btn('cetak', 'Cetak / PDF') +
-    (kpAdmin() ? btn('tambah', '+ Kegiatan', true) + btn('sinkron', 'Sinkron Libur') + btn('atur', 'Atur Kategori') + btn('hari', KP.data.hariEfektif + ' hari sekolah') : '') +
+    (kpAdmin() ? btn('tambah', '+ Kegiatan', true) + btn('template', 'Unduh Template') + btn('impor', 'Impor Excel') + btn('sinkron', 'Sinkron Libur') + btn('atur', 'Atur Kategori') + btn('hari', KP.data.hariEfektif + ' hari sekolah') : '') +
     '</div><div class="kp-baris" style="margin-top:10px;font-size:11px;font-weight:700">' +
     kpKategori().map(k => '<span><span style="color:' + kpWarna(k.nama) + '">■</span> ' + kbsEsc(k.nama) + '</span>').join('') +
     '</div></div><div class="kp-grid" id="kp-grid">' + bulan.join('') + '</div>';
+}
+
+// ---- Impor kegiatan dari Excel ----
+const kpMuatExcel = () => window.muatPustaka('xlsx').then(() => true, () => { tampilkanNotif('Modul Excel belum bisa dimuat. Periksa koneksi internet.', 'error'); return false; });
+
+async function kpTemplate() {
+  if (!(await kpMuatExcel())) return;
+  const wb = XLSX.utils.book_new();
+  const isi = XLSX.utils.aoa_to_sheet([['Tanggal Mulai', 'Tanggal Selesai', 'Kegiatan', 'Deskripsi', 'Kategori']]);
+  isi['!cols'] = [{ wch: 16 }, { wch: 16 }, { wch: 40 }, { wch: 40 }, { wch: 20 }];
+  const petunjuk = XLSX.utils.aoa_to_sheet([
+    ['Isi kegiatan di sheet "Kalender", satu kegiatan per baris.'],
+    ['Tanggal ditulis hari/bulan/tahun, contoh 08/03/2027.'],
+    ['Tanggal Selesai dan Deskripsi boleh kosong.'],
+    ['Kategori yang tersedia: ' + kpKategori().map(k => k.nama).join(', ')]
+  ]);
+  petunjuk['!cols'] = [{ wch: 90 }];
+  XLSX.utils.book_append_sheet(wb, isi, 'Kalender');
+  XLSX.utils.book_append_sheet(wb, petunjuk, 'Petunjuk');
+  XLSX.writeFile(wb, 'Template_Kalender_Pendidikan.xlsx');
+}
+
+// Menerima sel tanggal Excel (angka) atau teks hari/bulan/tahun. Hasil: yyyy-mm-dd, atau null bila tidak sah.
+function kpBacaTanggal(v) {
+  let y, m, d;
+  if (typeof v === 'number') {
+    const t = new Date(Math.round((v - 25569) * 86400000));
+    y = t.getUTCFullYear(); m = t.getUTCMonth() + 1; d = t.getUTCDate();
+  } else {
+    const s = String(v).trim();
+    let r = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+    if (r) { d = +r[1]; m = +r[2]; y = +r[3]; }
+    else if ((r = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) { y = +r[1]; m = +r[2]; d = +r[3]; }
+    else return null;
+  }
+  const c = new Date(y, m - 1, d);
+  return y >= 2000 && y <= 2100 && c.getMonth() === m - 1 && c.getDate() === d ? kpIso(y, m - 1, d) : null;
+}
+
+function kpPilihFile() {
+  const f = document.createElement('input');
+  f.type = 'file'; f.accept = '.xlsx,.xls';
+  f.onchange = async () => {
+    if (!f.files[0] || !(await kpMuatExcel())) return;
+    try {
+      const wb = XLSX.read(await f.files[0].arrayBuffer(), { type: 'array' });
+      const ws = wb.Sheets.Kalender || wb.Sheets[wb.SheetNames[0]];
+      kpPratinjau(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' }));
+    } catch (e) { tampilkanNotif('File tidak dapat dibaca: ' + e.message, 'error'); }
+  };
+  f.click();
+}
+
+function kpPratinjau(baris) {
+  const judul = (baris[0] || []).map(x => String(x).trim().toLowerCase());
+  const k = ['tanggal mulai', 'tanggal selesai', 'kegiatan', 'deskripsi', 'kategori'].map(n => judul.indexOf(n));
+  if (k[0] < 0 || k[2] < 0) return tampilkanNotif('Judul kolom tidak sesuai. Gunakan template dari tombol Unduh Template.', 'error');
+  const kunci = (mulai, nama) => mulai + '|' + nama.trim().toLowerCase();
+  const ada = new Set(KP.data.agenda.map(a => kunci(a.mulai, a.kegiatan)));
+  const siap = [], masalah = [];
+  let dobel = 0;
+  baris.slice(1).forEach((r, i) => {
+    const sel = n => k[n] < 0 ? '' : r[k[n]];
+    if (r.every(x => String(x).trim() === '')) return;
+    const mulai = kpBacaTanggal(sel(0)), adaSelesai = String(sel(1)).trim() !== '';
+    const selesai = adaSelesai ? kpBacaTanggal(sel(1)) : '';
+    const kegiatan = String(sel(2)).trim();
+    const tulis = String(sel(4)).trim();
+    const kat = kpKategori().find(x => x.nama.toLowerCase() === tulis.toLowerCase());
+    const salah = !mulai ? 'tanggal mulai kosong atau salah' : !kegiatan ? 'kegiatan kosong'
+      : selesai === null ? 'tanggal selesai salah' : selesai && selesai < mulai ? 'tanggal selesai sebelum tanggal mulai'
+      : tulis && !kat ? 'kategori "' + tulis + '" belum ada' : '';
+    if (salah) return masalah.push('Baris ' + (i + 2) + ': ' + salah);
+    if (ada.has(kunci(mulai, kegiatan))) return dobel++;
+    ada.add(kunci(mulai, kegiatan));
+    siap.push({ mulai: mulai, selesai: selesai, kegiatan: kegiatan, deskripsi: String(sel(3)).trim(), kategori: kat ? kat.nama : '' });
+  });
+  KP.impor = siap;
+  const tgl = s => Number(s.slice(8)) + ' ' + KP_BULAN[Number(s.slice(5, 7)) - 1] + ' ' + s.slice(0, 4);
+  kpModal('<b>Pratinjau Impor</b><p>' + siap.length + ' kegiatan siap disimpan' + (dobel ? ', ' + dobel + ' sudah ada (dilewati)' : '') + (masalah.length ? ', ' + masalah.length + ' baris bermasalah (tidak ikut)' : '') + '.</p>' +
+    (masalah.length ? '<div style="color:#b91c1c;font-size:12px;margin:8px 0">' + masalah.map(x => '<p>' + kbsEsc(x) + '</p>').join('') + '</div>' : '') +
+    '<div style="font-size:12px;margin:8px 0">' + siap.map(a => '<p style="margin-bottom:4px"><b>' + tgl(a.mulai) + (a.selesai && a.selesai !== a.mulai ? ' s.d. ' + tgl(a.selesai) : '') + '</b><br>' + kbsEsc(a.kegiatan) + (a.kategori ? ' (' + kbsEsc(a.kategori) + ')' : '') + '</p>').join('') + '</div>' +
+    '<div class="kp-baris"><button class="kp-btn" data-aksi="tutup">Batal</button>' + (siap.length ? '<button class="kp-btn on" data-aksi="jalankanimpor">Simpan</button>' : '') + '</div>');
 }
 
 function kpKirim(fn, ...args) {
@@ -13533,6 +13617,9 @@ document.addEventListener('click', e => {
   else if (x === 'cetak') kpCetak();
   else if (x === 'sinkron') kpSinkron();
   else if (x === 'tambah') kpForm({});
+  else if (x === 'template') kpTemplate();
+  else if (x === 'impor') kpPilihFile();
+  else if (x === 'jalankanimpor') { el.disabled = true; kpKirim('imporKegiatanKalender', KP.impor); }
   else if (x === 'tutup') kpTutup();
   else if (x === 'hari') kpKirim('simpanPengaturanKalender', 'hariEfektif', KP.data.hariEfektif === '5' ? '6' : '5');
   else if (x === 'atur') kpModal('<b>Kategori &amp; Warna</b><div id="kp-kats">' + kpKategori().map(kpBarisKat).join('') + '</div><div class="kp-baris"><button class="kp-btn" data-aksi="baru">+ Kategori</button><button class="kp-btn" data-aksi="tutup">Batal</button><button class="kp-btn on" data-aksi="simpankat">Simpan</button></div>');
