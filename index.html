@@ -13858,6 +13858,91 @@ document.addEventListener('click', e => {
 })();
 </script>
 
+<style>
+#panel-peringatan{width:100%}
+.pd-pilih{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem}
+.pd-pilih button,.pd-pilih select{min-height:36px;padding:0 .7rem;border-radius:.7rem;border:1px solid #e2e8f0;background:#fff;font-size:12px;font-weight:800;color:#334155}
+.pd-pilih button[aria-pressed=true]{background:var(--biru);border-color:var(--biru);color:#fff}
+.pd-daftar{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.pd-kartu{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e2e8f0;border-left:4px solid var(--w);border-radius:.8rem;padding:.6rem .75rem;color:#0f172a}
+.pd-kartu b{display:block;font-size:13px;overflow-wrap:anywhere}
+.pd-kartu small{display:block;font-size:11px;font-weight:600;color:#64748b}
+.pd-angka{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;margin-top:.4rem}
+.pd-angka span{background:#f8fafc;border-radius:.5rem;padding:.25rem;text-align:center;font-size:10px;font-weight:700;color:#64748b}
+.pd-angka i{display:block;font-style:normal;font-size:15px;font-weight:900;color:#0f172a}
+</style>
+<script>
+(function () {
+  var data = [], level = '', kelas = '';
+  var W = { segera: ['Segera ditemui', '#e11d48'], pantau: ['Dipantau', '#f59e0b'], membaik: ['Membaik', '#059669'] };
+  function boleh() { return !!(state.user && ['Admin', 'Guru BK', 'Wali Kelas'].indexOf(state.user.peran) > -1); }
+  function el(id) { return document.getElementById(id); }
+  var panel = document.createElement('section');
+  panel.id = 'panel-peringatan'; panel.className = 'hidden';
+  el('panel-dashboard').parentNode.appendChild(panel);
+  var sisi = document.createElement('button');
+  sisi.id = 'btn-tab-peringatan'; sisi.className = 'sb-item hidden'; sisi.title = 'Peringatan Dini';
+  sisi.innerHTML = '<span class="ik ik-pelanggaran"></span><span class="sb-label sb-teks truncate">Peringatan Dini</span>';
+  sisi.onclick = function () { window.gantiTab('peringatan'); };
+  el('btn-tab-siswa').after(sisi);
+  var ubin = document.createElement('button');
+  ubin.id = 'btn-m-peringatan'; ubin.className = 'tile hidden';
+  ubin.innerHTML = '<div class="tile-ikon"><span class="ik ik-32 ik-pelanggaran"></span></div><span class="tile-label">Peringatan Dini</span>';
+  ubin.onclick = function () { window.pilihMenuAkses('peringatan'); };
+  el('btn-m-kalender').before(ubin);
+
+  function gambar() {
+    var kelasAda = data.map(function (s) { return s.kelas; }).filter(function (k, i, a) { return a.indexOf(k) === i; }).sort();
+    var tampil = data.filter(function (s) { return (!level || s.level === level) && (!kelas || s.kelas === kelas); });
+    var h = '<div class="pd-pilih">' + ['', 'segera', 'pantau', 'membaik'].map(function (k) {
+      var n = data.filter(function (s) { return (!k || s.level === k) && (!kelas || s.kelas === kelas); }).length;
+      return '<button type="button" data-l="' + k + '" aria-pressed="' + (k === level) + '">' + (k ? W[k][0] : 'Semua') + ' ' + n + '</button>';
+    }).join('') + '<select aria-label="Pilih kelas"><option value="">Semua kelas</option>' + kelasAda.map(function (k) {
+      return '<option' + (k === kelas ? ' selected' : '') + '>' + escapeHtml(k) + '</option>';
+    }).join('') + '</select></div><div class="pd-daftar">';
+    h += tampil.slice(0, 100).map(function (s) {
+      return '<button type="button" class="pd-kartu" style="--w:' + W[s.level][1] + '" data-n="' + escapeHtml(s.nis) + '"><b>' + escapeHtml(String(s.nama)) + '</b><small>' +
+        escapeHtml(s.kelas) + ' • ' + s.poin + ' poin • ' + W[s.level][0] + '</small><span class="pd-angka">' +
+        [['alpa', 'Alpa'], ['telat', 'Terlambat'], ['piket', 'Tidak piket']].map(function (j) {
+          return '<span><i>' + s.kini[j[0]] + '</i>' + j[1] + ' (lalu ' + s.lama[j[0]] + ')</span>';
+        }).join('') + '</span></button>';
+    }).join('');
+    panel.innerHTML = h + '</div>' + (tampil.length ? '' : '<p class="p360-kosong">Tidak ada siswa di daftar ini.</p>') +
+      '<p style="font-size:11px;color:#64748b;margin-top:.6rem">14 hari terakhir, dibanding 14 hari sebelumnya (lalu). Ketuk nama untuk Profil 360.' + (tampil.length > 100 ? ' Ditampilkan 100 teratas, pilih kelas untuk melihat lainnya.' : '') + '</p>';
+  }
+  panel.addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.l !== undefined) { level = t.dataset.l; gambar(); return; }
+    var s = data.filter(function (x) { return x.nis === t.dataset.n; })[0];
+    if (s) window.bukaProfil360(s.nis, s.nama, s.kelas);
+  });
+  panel.addEventListener('change', function (e) { kelas = e.target.value; gambar(); });
+
+  function muat() {
+    panel.innerHTML = '<p class="p360-kosong">Memuat peringatan dini…</p>';
+    function gagal(p) { panel.innerHTML = '<p class="p360-kosong">' + escapeHtml(p || 'Gagal memuat. Buka menu ini lagi.') + '</p>'; }
+    google.script.run.withSuccessHandler(function (r) {
+      if (!r || !r.sukses) return gagal(r && r.pesan);
+      data = r.daftar; level = ''; kelas = ''; gambar();
+    }).withFailureHandler(function (e) { gagal(e && e.message); }).dapatkanPeringatanDini(state.user.token, state.user.peran);
+  }
+  function atur(tab) {
+    sisi.classList.toggle('hidden', !boleh()); ubin.classList.toggle('hidden', !boleh());
+    if (tab === undefined) return;
+    var aktif = tab === 'peringatan';
+    panel.classList.toggle('hidden', !aktif);
+    sisi.classList.toggle('aktif', aktif);
+    ubin.querySelector('div').classList.toggle('aktif', aktif);
+    if (aktif) { var a = el('btn-m-akses'); if (a) a.classList.add('nb-aktif'); if (boleh()) muat(); }
+  }
+  var ganti = window.gantiTab;
+  window.gantiTab = function (tab) { var r = ganti.apply(this, arguments); atur(tab); return r; };
+  var buka = window.bukaSheetAkses;
+  window.bukaSheetAkses = function () { atur(); return buka.apply(this, arguments); };
+  setInterval(atur, 2000);
+})();
+</script>
 </body>
 
 </html>
