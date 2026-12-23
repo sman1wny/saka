@@ -13859,6 +13859,7 @@ document.addEventListener('click', e => {
 </script>
 
 <style>
+.ik-peringatan{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Cpath%20d%3D%22M18%2046V34a14%2014%200%200%201%2028%200v12z%22%20fill%3D%22%23ffc72c%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2246%22%20width%3D%2244%22%20height%3D%2211%22%20rx%3D%225%22%20fill%3D%22%231976d2%22%2F%3E%3Cpath%20d%3D%22M26%2034a6%206%200%200%201%206-6%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M32%206v7M10%2017l6%205M54%2017l-6%205%22%20fill%3D%22none%22%20stroke%3D%22%2300934c%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
 #panel-peringatan{width:100%}
 .pd-pilih{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem}
 .pd-pilih button,.pd-pilih select{min-height:36px;padding:0 .7rem;border-radius:.7rem;border:1px solid #e2e8f0;background:#fff;font-size:12px;font-weight:800;color:#334155}
@@ -13882,12 +13883,12 @@ document.addEventListener('click', e => {
   el('panel-dashboard').parentNode.appendChild(panel);
   var sisi = document.createElement('button');
   sisi.id = 'btn-tab-peringatan'; sisi.className = 'sb-item hidden'; sisi.title = 'Peringatan Dini';
-  sisi.innerHTML = '<span class="ik ik-pelanggaran"></span><span class="sb-label sb-teks truncate">Peringatan Dini</span>';
+  sisi.innerHTML = '<span class="ik ik-peringatan"></span><span class="sb-label sb-teks truncate">Peringatan Dini</span>';
   sisi.onclick = function () { window.gantiTab('peringatan'); };
   el('btn-tab-siswa').after(sisi);
   var ubin = document.createElement('button');
   ubin.id = 'btn-m-peringatan'; ubin.className = 'tile hidden';
-  ubin.innerHTML = '<div class="tile-ikon"><span class="ik ik-32 ik-pelanggaran"></span></div><span class="tile-label">Peringatan Dini</span>';
+  ubin.innerHTML = '<div class="tile-ikon"><span class="ik ik-32 ik-peringatan"></span></div><span class="tile-label">Peringatan Dini</span>';
   ubin.onclick = function () { window.pilihMenuAkses('peringatan'); };
   el('btn-m-kalender').before(ubin);
 
