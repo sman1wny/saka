@@ -719,6 +719,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         <button onclick="gantiTab('panduan')" id="btn-tab-panduan" title="Panduan SAKA" class="sb-item"><span class="ik ik-materi"></span><span class="sb-label sb-teks truncate">Panduan SAKA</span></button>
         <button onclick="gantiTab('laporan')" id="btn-tab-laporan" title="Laporan" class="sb-item hidden"><span class="ik ik-laporan"></span><span class="sb-label sb-teks truncate">Laporan</span></button>
         <button onclick="gantiTab('pengaturan')" id="btn-tab-pengaturan" title="Pengaturan" class="sb-item hidden"><span class="ik ik-pengaturan"></span><span class="sb-label sb-teks truncate">Pengaturan</span></button>
+        <button onclick="gantiTab('tentang')" id="btn-tab-tentang" title="Tentang" class="sb-item"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22%231976d2%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2219%22%20r%3D%225%22%20fill%3D%22%23ffc72c%22/%3E%3Crect%20x%3D%2227%22%20y%3D%2228%22%20width%3D%2210%22%20height%3D%2222%22%20rx%3D%224%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" alt="" style="width:22px;height:22px;flex-shrink:0"><span class="sb-label sb-teks truncate">Tentang</span></button>
           </nav>
         </div>
         <div class="sb-foot">
@@ -1824,6 +1825,12 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
         </section>
 
         <!-- PANEL 5: PANDUAN & INFORMASI SAKA -->
+        <section id="panel-tentang" class="hidden space-y-3 w-full" style="max-width:640px;margin:0 auto">
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;color:#0f172a;line-height:1.55;text-align:center"><img src="icon-192.png" alt="Logo SAKA SMANWAY" style="width:96px;height:96px;margin:0 auto"><div style="font-size:20px;font-weight:800">SAKA SMANWAY</div><div>Sahabat Karakter · SMAN 1 Wanayasa</div></div>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;color:#0f172a;line-height:1.55"><p>Aplikasi pencatatan dan pemantauan karakter siswa, untuk mendukung pendampingan di sekolah.</p><div style="font-weight:800;margin:10px 0 4px">Fitur utama</div><ul style="list-style:disc;padding-left:20px"><li>Pencatatan poin prestasi dan pelanggaran</li><li>Absensi dan piket kelas</li><li>Kalender pendidikan dan pengumuman</li><li>Lomba kebersihan kelas</li><li>Profil siswa, laporan, dan piagam</li></ul></div>
+          <p style="text-align:center;color:#64748b;padding:8px 0">Dibuat sejak 2026<br><b>Versi 2.0.1</b></p>
+        </section>
+
         <section id="panel-panduan" class="space-y-5 w-full fade-in-active">
           <div
             class="bg-gradient-to-r from-emerald-600 to-teal-500 p-6 rounded-3xl text-white shadow-md relative overflow-hidden">
@@ -3033,6 +3040,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
       <button onclick="pilihMenuAkses('laporan')" id="btn-m-laporan" class="tile hidden"><div class="tile-ikon"><span class="ik ik-32 ik-laporan"></span></div><span class="tile-label">Laporan</span></button>
       <a id="btn-m-database" href="#" target="_blank" onclick="tutupSheetAkses()" class="tile hidden"><div class="tile-ikon"><span class="ik ik-24 ik-database"></span></div><span class="tile-label">Database</span></a>
       <button onclick="tutupSheetAkses();bukaModalUbahPin()" id="btn-m-ubah-pin" class="tile"><div class="tile-ikon"><i data-lucide="key-round" class="w-6 h-6 text-indigo-600"></i></div><span class="tile-label">Ubah PIN</span></button>
+      <button onclick="pilihMenuAkses('tentang')" id="btn-m-tentang" class="tile"><div class="tile-ikon"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22%231976d2%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2219%22%20r%3D%225%22%20fill%3D%22%23ffc72c%22/%3E%3Crect%20x%3D%2227%22%20y%3D%2228%22%20width%3D%2210%22%20height%3D%2222%22%20rx%3D%224%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" alt="" style="width:32px;height:32px;flex-shrink:0"></div><span class="tile-label">Tentang</span></button>
       <button onclick="tutupSheetAkses();tombolLogOut()" class="tile"><div class="tile-ikon rose"><i data-lucide="log-out" class="w-6 h-6 text-rose-600"></i></div><span class="tile-label">Log Out</span></button>
       </div>
     </div>
@@ -8498,7 +8506,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
 
 function gantiTab(tabId) {
   // 1. KITA TAMBAHKAN 'laporan' & 'absensi' KE DALAM DAFTAR TAB INI
-  const tabs = ['kalender', 'dashboard', 'input-poin', 'absensi', 'piket', 'kebersihan', 'siswa', 'prestasi', 'pelanggaran', 'log', 'panduan', 'pengaturan', 'laporan'];
+  const tabs = ['kalender', 'dashboard', 'input-poin', 'absensi', 'piket', 'kebersihan', 'siswa', 'prestasi', 'pelanggaran', 'log', 'panduan', 'pengaturan', 'laporan', 'tentang'];
   
   tabs.forEach(t => safeAddClass(`panel-${t}`, 'hidden'));
 
@@ -8515,7 +8523,7 @@ function gantiTab(tabId) {
   const classSheetInactive = "tile";
 
   // Tab yang tidak lagi tampil langsung di bottom bar, melainkan dipindah ke lembar "Akses"
-  const tabDiSheetAkses = ['kalender', 'absensi', 'piket', 'kebersihan', 'pengaturan', 'panduan', 'laporan'];
+  const tabDiSheetAkses = ['kalender', 'absensi', 'piket', 'kebersihan', 'pengaturan', 'panduan', 'laporan', 'tentang'];
 
   const bolehAbsensi = !!(state.user && (
     state.user.peran === 'Admin' ||
@@ -12931,7 +12939,7 @@ function kbsRiwayat(d) {
   // ---------- 4. Judul halaman, ubin dashboard, bottom bar seimbang ----------
   var JUDUL = { 'kalender': 'Kalender Pendidikan', 'dashboard': 'Dashboard', 'input-poin': 'Catat Poin', 'absensi': 'Absen Kelas', 'piket': 'Piket Kelas',
     'kebersihan': 'Lomba', 'siswa': 'Siswa', 'prestasi': 'Prestasi', 'pelanggaran': 'Pelanggaran', 'log': 'Riwayat Log', 'panduan': 'Panduan SAKA',
-    'laporan': 'Laporan', 'pengaturan': 'Pengaturan' };
+    'laporan': 'Laporan', 'pengaturan': 'Pengaturan', 'tentang': 'Tentang' };
   var UBIN = [['input-poin', 'Catat Poin', 'nilai'], ['absensi', 'Absen', 'absen_mapel'], ['piket', 'Piket', 'jadwal'],
     ['kebersihan', 'Lomba', 'ekskul'], ['kalender', 'Kalender', 'kalender'], ['siswa', 'Siswa', 'siswa'], ['prestasi', 'Prestasi', 'prestasi'], ['pelanggaran', 'Pelanggaran', 'pelanggaran'], ['karakter', 'Status Karakter', 'karakter'], ['log', 'Riwayat', 'jurnal'],
     ['laporan', 'Laporan', 'laporan'], ['panduan', 'Panduan', 'materi'], ['pengaturan', 'Pengaturan', 'pengaturan']];
@@ -13027,7 +13035,7 @@ function kbsRiwayat(d) {
     if (jSiswa && typeof muatProfilSaya === 'function') muatProfilSaya();
     if (tabId === 'prestasi' || tabId === 'pelanggaran') renderRiwayatSiswa();
     var fab = $('btn-m-akses');
-    if (fab) fab.classList.toggle('aktif', ['kalender', 'absensi', 'piket', 'kebersihan', 'pengaturan', 'panduan', 'laporan'].indexOf(tabId) !== -1 && !(tabId === 'kebersihan' && typeof state !== 'undefined' && state.user && state.user.peran === 'Siswa'));
+    if (fab) fab.classList.toggle('aktif', ['kalender', 'absensi', 'piket', 'kebersihan', 'pengaturan', 'panduan', 'laporan', 'tentang'].indexOf(tabId) !== -1 && !(tabId === 'kebersihan' && typeof state !== 'undefined' && state.user && state.user.peran === 'Siswa'));
     seimbangkanNav(); renderUbin(); isiTanggal();
   };
 
