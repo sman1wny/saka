@@ -475,12 +475,12 @@ html body{font-family:'Inter','Plus Jakarta Sans',system-ui,-apple-system,'Segoe
   #nav-bawah .nb-sp{flex:0 0 3.5rem}
   #nav-bawah .nb>div{display:flex;align-items:center;justify-content:center;padding:0}
   #nav-bawah .nb-sp.hidden{display:none}
-  #nav-bawah .nb-tengah{position:relative;width:3rem;display:flex;justify-content:center;flex-shrink:0;align-self:flex-end;height:0}
-  #nav-bawah .fab{position:absolute;top:-1.75rem;width:3.5rem;height:3.5rem;border-radius:9999px;background:var(--biru);display:flex;align-items:center;justify-content:center;
-    box-shadow:0 10px 15px -3px rgba(25,118,210,.4),0 0 0 6px rgba(255,255,255,.55);transition:transform .3s}
+  #nav-bawah .nb-tengah{position:relative;width:3rem;display:flex;justify-content:center;flex-shrink:0;align-self:center;height:2.25rem}
+  #nav-bawah .fab{position:absolute;top:50%;margin-top:-1.5rem;width:3rem;height:3rem;border-radius:9999px;background:#fff;border:3px solid var(--biru);padding:0;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 10px rgba(25,118,210,.3);transition:transform .2s}
   #nav-bawah .fab:active{transform:scale(.95)}
-  #nav-bawah .fab.buka{transform:rotate(45deg)}
-  #nav-bawah .fab svg{color:#fff;width:1.5rem;height:1.5rem}
+  #nav-bawah .fab.buka{transform:scale(1.08)}
+  #nav-bawah .fab img{width:2.25rem;height:2.25rem;object-fit:contain;pointer-events:none}
 }
 @media (prefers-reduced-transparency:reduce){html nav#nav-bawah{background:#fff !important}}
 
@@ -3007,7 +3007,7 @@ html #main-app .sticky.bg-\[\#f8fafc\]\/95{background-color:rgba(255,255,255,.9)
     <button onclick="gantiTab('prestasi')" id="btn-m-prestasi" class="nb hidden" aria-label="Prestasi"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-prestasi"></span></div></button>
     <button onclick="gantiTab('input-poin')" id="btn-m-input-poin" class="nb" aria-label="Catat poin"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-nilai"></span></div></button>
     <div class="nb-tengah">
-      <button onclick="bukaSheetAkses()" id="btn-m-akses" class="fab" aria-label="Akses cepat"><i data-lucide="layout-grid" class="w-6 h-6"></i></button>
+      <button onclick="bukaSheetAkses()" id="btn-m-akses" class="fab" aria-label="Akses cepat"><img src="icon-192.png" alt=""></button>
     </div>
     <button onclick="gantiTab('pelanggaran')" id="btn-m-pelanggaran" class="nb hidden" aria-label="Pelanggaran"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-pelanggaran"></span></div></button>
     <button onclick="gantiTab('log')" id="btn-m-log" class="nb" aria-label="Riwayat"><div class="p-1 rounded-lg"><span class="ik ik-24 ik-jurnal"></span></div></button>
